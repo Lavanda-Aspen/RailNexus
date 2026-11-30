@@ -88,6 +88,32 @@ namespace data {
         }
     }
 
+    void load_seat(Vector<Vector<char>>& bucket_seat, Vector<Vector<size_t>>& bucket_rc, std::fstream& seat_file) {
+        seat_file.seekg(0, std::ios::beg);
+        Seat seat_data;
+
+        while (seat_file.read(reinterpret_cast<char*>(&seat_data), sizeof(Seat))) {
+            size_t rows = std::stoull(seat_data.rows);
+            size_t cols = std::stoull(seat_data.cols);
+
+
+            Vector<char> pocket_seat;
+            Vector<size_t> pocket_rc; pocket_rc.push_back(rows); pocket_rc.push_back(cols);
+            char status;
+
+            for (size_t i = 0; i < rows * cols; i++) {
+                seat_file.get(status);
+                pocket_seat.push_back(status);
+            }
+
+            bucket_seat.push_back(pocket_seat);
+            bucket_rc.push_back(pocket_rc);
+
+
+            seat_file.seekg(3, std::ios::cur);
+        }
+    }
+
     void init_ticket(std::fstream& seat_file, std::fstream& ticket_file, 
         const char* names[], size_t total_names) {
         if (total_names == 0) return;
