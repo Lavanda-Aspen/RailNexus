@@ -6,6 +6,7 @@
 #include <cstdio>
 #include "../Lib/SAC.hpp"
 #include "../Lib/Vector.hpp"
+#include "../Lib/HashMap.hpp"
 
 void init_seat_cells(std::fstream& seat_file, size_t rows, size_t cols) {
     size_t size = rows * cols;
@@ -130,6 +131,14 @@ namespace data {
         }
     }
 
-   
+    void load_ticket(std::fstream& ticket_file, HashMap<std::string, Ticket>& Bucket_ticket) {
+        ticket_file.clear();
+        ticket_file.seekg(0, std::ios::beg);
+
+        Ticket ticket_data;
+        while (ticket_file.read(reinterpret_cast<char*>(&ticket_data), sizeof(ticket_data))) {
+            Bucket_ticket.put(std::string(ticket_data.ticket_id), ticket_data);
+        }
+    }
 }
 
