@@ -24,9 +24,3 @@ int main() {
 
     trip_file.close();
 }
-
-
-
-
-
-

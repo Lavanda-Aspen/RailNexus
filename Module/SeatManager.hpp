@@ -53,7 +53,7 @@ namespace SeatManager {
         std::cout << "\n\n";
     }
 
-    void cli_book(std::string& cmd, HashMap<char*, Ticket>& Bucket_ticket, Stack<edge>& Stack_trip, Vector<Vector<size_t>>& Bucket_rc,Vector<Vector<char>>& Bucket_seat, Vector<Vector<PriorityQueue<Customer>>>& Bucket_customer) {
+    void cli_book(std::string& cmd, HashMap<std::string, Ticket>& Bucket_ticket, Stack<edge>& Stack_trip, Vector<Vector<size_t>>& Bucket_rc,Vector<Vector<char>>& Bucket_seat, Vector<Vector<PriorityQueue<Customer>>>& Bucket_customer) {
         if (cmd != "book") return;
 
         size_t trip_id = Stack_trip.top().trip_id;
@@ -99,7 +99,7 @@ namespace SeatManager {
         Bucket_customer[trip_id - 1][pos].enqueue({user_name, money});
     }
 
-  void cli_pick(std::string cmd, Vector<Vector<edge>>& Bucket, size_t start, std::fstream& trip_file, Vector<Vector<char>>& Bucket_seat, Vector<Vector<size_t>>& Bucket_rc, HashMap<char*, Ticket>& Bucket_ticket, Vector<Vector<PriorityQueue<Customer>>>& Bucket_customer) {
+  void cli_pick(std::string cmd, Vector<Vector<edge>>& Bucket, size_t start, std::fstream& trip_file, Vector<Vector<char>>& Bucket_seat, Vector<Vector<size_t>>& Bucket_rc, HashMap<std::string, Ticket>& Bucket_ticket, Vector<Vector<PriorityQueue<Customer>>>& Bucket_customer) {
         if (cmd != "pick") return;
 
         size_t arg; std::cin >> arg;

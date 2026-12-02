@@ -15,7 +15,7 @@ int main() {
     Vector<Vector<size_t>> Bucket_rc;
     Vector<Vector<char>> Bucket_seat;
     Vector<Vector<PriorityQueue<Customer>>> Bucket_customer;
-    HashMap<char*, Ticket> Bucket_ticket;
+    HashMap<std::string, Ticket> Bucket_ticket;
     
     size_t start;
 

@@ -159,13 +159,13 @@ namespace data {
         }
     }
 
-    void load_ticket(std::fstream& ticket_file, HashMap<char*, Ticket>& Bucket_ticket) {
+    void load_ticket(std::fstream& ticket_file, HashMap<std::string, Ticket>& Bucket_ticket) {
         ticket_file.clear();
         ticket_file.seekg(0, std::ios::beg);
 
         Ticket ticket_data;
         while (ticket_file.read(reinterpret_cast<char*>(&ticket_data), sizeof(ticket_data))) {
-            Bucket_ticket.put(ticket_data.ticket_id, ticket_data);
+            Bucket_ticket.put(std::string(ticket_data.ticket_id), ticket_data);
         }
     }
 
