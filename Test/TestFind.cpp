@@ -5,8 +5,8 @@
 #include "../Module/TicketManager.hpp"
 
 int main() {
-    std::fstream ticket_file("DataBase/Ticket.txt", std::ios::in);
-    std::fstream trip_file("DataBase/Trip.txt", std::ios::in);
+    std::fstream ticket_file("../DataBase/Ticket.txt", std::ios::in);
+std::fstream trip_file("../DataBase/Trip.txt", std::ios::in);
 
     if (!ticket_file.is_open() || !trip_file.is_open()) {
         std::cout << "Cannot open data files\n";
