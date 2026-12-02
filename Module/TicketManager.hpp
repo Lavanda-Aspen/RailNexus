@@ -6,8 +6,8 @@
 #include "../Lib/HashMap.hpp"
 #include "../Lib/Vector.hpp"
 #include "../Lib/PriorityQueue.hpp"
-#include "SeatManager.hpp"
-
+#include <fstream>
+#include <cstring>
 namespace TicketManager {
     Ticket init_ticket_data(size_t trip_id, size_t row, size_t col, std::string user_name) {
         Ticket ticket_data;
@@ -25,4 +25,52 @@ namespace TicketManager {
              Bucket_seat[trip_id - 1][row * Bucket_rc[trip_id - 1][0] + col] = '1';
              std::cout << "Your ticket: " << ticket_data.ticket_id << "\n";
     }
+void cli_find(const std::string cmd,
+              HashMap<std::string, Ticket>& Bucket_ticket,
+              std::fstream& trip_file) {
+    if (cmd != "find") return;
+
+    std::string id;
+    std::cin >> id;
+
+    if (id.length() != 11 ||
+    id.substr(0, 2) != "VE" ||
+    id.find_first_not_of("0123456789", 2) != std::string::npos) {
+        std::cout << "Invalid ticket ID\n";
+        return;
+    }
+
+
+    Ticket ticket_data;
+
+    if (!Bucket_ticket.get(id, ticket_data)) {
+        std::cout << "Ticket not found\n";
+        return;
+    }
+
+    std::cout << "Ticket ID: " << ticket_data.ticket_id << '\n';
+    std::cout << "Name: " << ticket_data.name << '\n';
+
+    std::string trip_id = id.substr(2, 6);
+
+    std::cout << "Trip ID: " << trip_id << '\n';
+    std::cout << "Row: " << id.substr(8, 1) << '\n';
+    std::cout << "Column: " << id.substr(9, 2) << '\n';
+
+    Trip trip_data;
+    trip_file.clear();
+    trip_file.seekg(0, std::ios::beg);
+
+    while (trip_file.read(
+        reinterpret_cast<char*>(&trip_data), sizeof(Trip))) {
+
+        if (trip_id == trip_data.trip_id) {
+            std::cout << "From: " << trip_data.from << '\n';
+            std::cout << "To: " << trip_data.to << '\n';
+            std::cout << "Price: " << trip_data.price << " K VND\n";
+            std::cout << "Time: " << trip_data.minute << " minutes\n";
+            break;
+        }
+    }
+}
 }
