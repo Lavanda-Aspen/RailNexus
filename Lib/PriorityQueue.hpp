@@ -13,13 +13,24 @@ public:
         count = 0;
     }
     PriorityQueue(const PriorityQueue& other) {
-        this->maxSize = other.maxSize;
-        this->count = other.count;
-        this->Q = new T[maxSize];
+        maxSize = other.maxSize;
+        count = other.count;
+        Q = new T[maxSize];
 
         for (size_t i = 0; i < count; i++) {
-            (this->Q)[i] = (other.Q)[i];
+            Q[i] = (other.Q)[i];
         }
+    }
+    PriorityQueue& operator=(const PriorityQueue& other) {
+        if (this == &other) return *this;
+        delete[] Q;
+        maxSize = other.maxSize;
+        count = other.count;
+        Q = new T[maxSize];
+        for (size_t i = 0; i < count; i++) {
+            Q[i] = other.Q[i];
+        }
+        return *this;
     }
     ~PriorityQueue() {
         delete[] Q;

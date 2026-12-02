@@ -27,6 +27,16 @@ public:
         data_ = new T[capacity_];
     }
 
+    Vector(const Vector& other) {
+        size_ = other.size_;
+        capacity_ = other.capacity_;
+        data_ = new T[capacity_];
+        
+        for (size_t i = 0; i < size_; i++) {
+            data_[i] = other.data_[i];
+        }
+    }
+
     void push_back(const T& value) {
         if (size_ >= capacity_) grow();
 
