@@ -7,6 +7,7 @@
 #include "../Lib/SAC.hpp"
 #include "../Lib/Vector.hpp"
 #include "../Lib/HashMap.hpp"
+#include "../Lib/PriorityQueue.hpp"
 
 void init_seat_cells(std::fstream& seat_file, size_t rows, size_t cols) {
     size_t size = rows * cols;
@@ -66,17 +67,18 @@ namespace data {
     }
 
     void load_graph(std::fstream& trip_file, Vector<Vector<edge>>& graph) {
-        trip_file.seekg(0, std::ios::beg);
+        trip_file.clear();
+        trip_file.seekg(std::ios::beg);
         Trip trip_data;
         edge E;
 
-        while (trip_file.read(reinterpret_cast<char*>(&trip_data), sizeof(trip_data))) {
-            E.to = std::stoull(trip_data.to, nullptr, 10);
-            E.time = std::stoull(trip_data.minute, nullptr, 10);
-            E.price = std::stoull(trip_data.price, nullptr, 10);
-            E.trip_id =std::stoull(trip_data.trip_id, nullptr, 10);
+        while (trip_file.read(reinterpret_cast<char*>(&trip_data), sizeof(Trip))) {
+            E.to = std::stoull(trip_data.to);
+            E.time = std::stoull(trip_data.minute);
+            E.price = std::stoull(trip_data.price);
+            E.trip_id =std::stoull(trip_data.trip_id);
 
-            size_t from = std::stoull(trip_data.from, nullptr, 10);
+            size_t from = std::stoull(trip_data.from);
 
             if (graph.size() == from + 1) {
                 graph[from].push_back(E);
@@ -86,6 +88,32 @@ namespace data {
                 graph.push_back(temp);
             }
             
+        }
+    }
+
+    void load_seat(Vector<Vector<char>>& bucket_seat, Vector<Vector<size_t>>& bucket_rc, std::fstream& seat_file) {
+        seat_file.seekg(0, std::ios::beg);
+        Seat seat_data;
+
+        while (seat_file.read(reinterpret_cast<char*>(&seat_data), sizeof(Seat))) {
+            size_t rows = std::stoull(seat_data.rows);
+            size_t cols = std::stoull(seat_data.cols);
+
+
+            Vector<char> pocket_seat;
+            Vector<size_t> pocket_rc; pocket_rc.push_back(rows); pocket_rc.push_back(cols);
+            char status;
+
+            for (size_t i = 0; i < rows * cols; i++) {
+                seat_file.get(status);
+                pocket_seat.push_back(status);
+            }
+
+            bucket_seat.push_back(pocket_seat);
+            bucket_rc.push_back(pocket_rc);
+
+
+            seat_file.seekg(3, std::ios::cur);
         }
     }
 
@@ -131,13 +159,24 @@ namespace data {
         }
     }
 
-    void load_ticket(std::fstream& ticket_file, HashMap<std::string, Ticket>& Bucket_ticket) {
+    void load_ticket(std::fstream& ticket_file, HashMap<char*, Ticket>& Bucket_ticket) {
         ticket_file.clear();
         ticket_file.seekg(0, std::ios::beg);
 
         Ticket ticket_data;
         while (ticket_file.read(reinterpret_cast<char*>(&ticket_data), sizeof(ticket_data))) {
-            Bucket_ticket.put(std::string(ticket_data.ticket_id), ticket_data);
+            Bucket_ticket.put(ticket_data.ticket_id, ticket_data);
+        }
+    }
+
+    void init_Bucket_customer(Vector<Vector<PriorityQueue<Customer>>>& Bucket_customer, Vector<Vector<size_t>>& Bucket_rc) {
+        for (size_t i = 0; i < Bucket_rc.size(); i++) {
+            Vector<PriorityQueue<Customer>> trip;
+            for (size_t j = 0; j < Bucket_rc[i][0] * Bucket_rc[i][1]; j++) {
+                PriorityQueue<Customer> Q(MAX_WAITING_CUSTOMER);
+                trip.push_back(Q); 
+            }
+            Bucket_customer.push_back(trip);
         }
     }
 }

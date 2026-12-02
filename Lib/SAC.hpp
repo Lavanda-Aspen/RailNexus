@@ -4,6 +4,7 @@
 inline const size_t SEATS_PER_CABIN = 20;
 inline const size_t MAX_NAME_LENGTH = 30;
 inline const size_t TOTAL_STATION = 20;
+inline const size_t MAX_WAITING_CUSTOMER = 2;
 inline const size_t MAX_ROWS = 4;
 inline const size_t MAX_COLS = 8;
 
@@ -36,3 +37,12 @@ typedef struct {
     char name[MAX_NAME_LENGTH];   
     char newline = '\n';
 } Ticket;
+
+struct Customer {
+    std::string user_name;
+    size_t money;
+
+    bool operator>(const Customer& other) const {
+        return money > other.money;
+    }
+};

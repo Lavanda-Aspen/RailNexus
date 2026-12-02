@@ -43,9 +43,10 @@ Cần tách phần giao diện (CLI) và phần xử lý logic tức là ta sẽ
 	- `time` : Tìm hành trình nhanh nhất (Sử dụng thuật toán **Dijkstra**).
 	- `DFS <max>` : Liệt kê mọi hành trình có số lượng lớn hơn min và nhỏ hơn max(Sử dụng thuật toán **DFS**).
 * **`pick`** : Chọn một chuyến đi cụ thể từ danh sách kết quả vừa tìm kiếm ở lệnh `from...to`. Ngay sau lệnh này, hệ thống sẽ tự động hiển thị sơ đồ ghế ngồi 2 chiều của chuyến đó.
-* **`book <row> <col>`** : Đặt vé tại vị trí hàng và cột ghế vừa chọn (chỉ sử dụng được sau khi đã `pick` chuyến). Nếu hết ghế, hệ thống tự động đưa khách vào `Queue`.
+* **`book <row> <col> <money>`** : Đặt vé tại vị trí hàng và cột ghế vừa chọn (chỉ sử dụng được sau khi đã `pick` chuyến). Nếu hết ghế, hệ thống tự động đưa khách vào `Queue`.
+* **`undo`** : Quay lại lần đặt ghế ngồi trước đó (không hủy vé, hủy chỗ ngồi, chỉ sử dụng được sau khi đã `pick` chuyến).
 * **`find <ticket>`** : Tra cứu thông tin chi tiết vé tức thì bằng **Bảng băm (Hash Table)**.
-* **`cancel <ticket>`** : Hủy vé theo mã,
+* **`cancel <ticket>`** : Hủy vé theo mã.
 
 ---
 
@@ -62,7 +63,7 @@ Cần tách phần giao diện (CLI) và phần xử lý logic tức là ta sẽ
 - [x] `init_data`
 	- [x] tạo dữ liệu cho file Trip.txt
 	- [x] tạo dữ liệu cho file Seat.txt
-	- [ ] tạo dữ liệu cho file Ticket.txt
+	- [x] tạo dữ liệu cho file Ticket.txt
 - [x] `load_graph`
 	-[x] Lấy dữ liệu từ file Trip.txt để biến thành đồ thị kề
 
@@ -71,19 +72,22 @@ Cần tách phần giao diện (CLI) và phần xử lý logic tức là ta sẽ
 - `from <A> to <B> <type>`
 	- [x] DFS
 	- [x] BFS
-	- [ ] Dijkstra
+	- [x] Dijkstra
 
 ### SeatManager
-- [x]`pick`
-- [ ]`book <row> <col>`
-	- [ ] Mảng 2 chiều
-	- [ ] Queue
-	- [ ] Priority Queue cho khách VIP ``
+- [x] `pick`
+- [x] `undo`
+	- [x] Stack
+- [x] `book <row> <col> <money>`
+	- [x] Mảng 1 chiều
+	- [x] Queue
+	- [x] Priority Queue cho khách VIP ``
 
 ### TicketManager
-- [x]`hashmap`
-- [ ]`find <arg>`
-- [ ]`cancel <arg>`
+- [x] `hashmap`
+- [x] `place_ticket`: Tạo vé
+- [ ] `find <arg>`
+- [ ] `cancel <arg>`
 
 
 
