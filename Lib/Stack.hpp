@@ -69,7 +69,6 @@ public:
             throw std::runtime_error("Stack is empty, cannot access top!");
         }
 
-        return head->val; // nhớ dùng empty() trước rồi mới top, sai thì k chịu trách nhiệm!
+        return head->val;
     }
-
 };
