@@ -42,6 +42,10 @@ struct Customer {
     std::string user_name;
     size_t money;
 
+    size_t trip_id;
+    size_t row;
+    size_t col;
+
     bool operator>(const Customer& other) const {
         return money > other.money;
     }

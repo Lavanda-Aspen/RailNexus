@@ -5,7 +5,7 @@
 #include "../Module/SeatManager.hpp"
 
 int main() {
-    std::fstream trip_file("../DataBase/Trip.txt");
+    std::fstream trip_file("../DataBase/Trip.txt", std::ios::in);
     std::fstream seat_file("../DataBase/Seat.txt", std::ios::in | std::ios::binary);
     std::fstream ticket_file("../DataBase/Ticket.txt", std::ios::binary);
 

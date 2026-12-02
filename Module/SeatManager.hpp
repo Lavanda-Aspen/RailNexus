@@ -96,7 +96,7 @@ namespace SeatManager {
         }
 
         std::cout << "you have been added to the waiting seats\n";
-        Bucket_customer[trip_id - 1][pos].enqueue({user_name, money});
+        Bucket_customer[trip_id - 1][pos].enqueue({user_name, money, trip_id, row, col});
     }
 
   void cli_pick(std::string cmd, Vector<Vector<edge>>& Bucket, size_t start, std::fstream& trip_file, Vector<Vector<char>>& Bucket_seat, Vector<Vector<size_t>>& Bucket_rc, HashMap<std::string, Ticket>& Bucket_ticket, Vector<Vector<PriorityQueue<Customer>>>& Bucket_customer) {

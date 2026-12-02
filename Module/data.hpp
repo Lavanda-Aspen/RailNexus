@@ -30,7 +30,7 @@ namespace data {
 
         Trip trip_data;
         Seat seat_data;
-        size_t trip_id = 1;
+        size_t trip_id = 0;
 
         for (size_t from = 0; from < TOTAL_STATION; from++) {
             for (size_t to = 0; to < TOTAL_STATION; to++) {
@@ -139,8 +139,8 @@ namespace data {
                 seat_file.read(&cell, 1);
 
                 if (cell == '1') {
-                    size_t r = (i / cols) + 1;
-                    size_t c = (i % cols) + 1;
+                    size_t r = (i / cols);
+                    size_t c = (i % cols);
 
                     snprintf(ticket_data.ticket_id, sizeof(ticket_data.ticket_id),
                             "VE%s%01zu%02zu", seat_data.trip_id, r, c);
