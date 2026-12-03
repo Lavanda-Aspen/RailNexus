@@ -1,12 +1,12 @@
 #pragma once
 #include <iostream>
 
-inline const size_t SEATS_PER_CABIN = 20;
 inline const size_t MAX_NAME_LENGTH = 30;
-inline const size_t TOTAL_STATION = 20;
+inline const size_t TOTAL_STATION = 100;
+inline const size_t AVERAGE_NEIGHBOURS = 20;
 inline const size_t MAX_WAITING_CUSTOMER = 2;
-inline const size_t MAX_ROWS = 4;
-inline const size_t MAX_COLS = 8;
+inline const size_t MAX_ROWS = 9;
+inline const size_t MAX_COLS = 30;
 
 
 typedef struct {

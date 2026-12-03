@@ -22,7 +22,7 @@ namespace TicketManager {
     void place_ticket(HashMap<std::string, Ticket>& Bucket_ticket, size_t trip_id, size_t row, size_t col, std::string user_name, Vector<Vector<size_t>>& Bucket_rc, Vector<Vector<char>>& Bucket_seat) {
              Ticket ticket_data = init_ticket_data(trip_id, row, col, user_name);
              Bucket_ticket.put(std::string(ticket_data.ticket_id), ticket_data);
-             Bucket_seat[trip_id - 1][row * Bucket_rc[trip_id - 1][0] + col] = '1';
+             Bucket_seat[trip_id][row * Bucket_rc[trip_id][0] + col] = '1';
              std::cout << "Your ticket: " << ticket_data.ticket_id << "\n";
     }
 void cli_find(const std::string cmd,
@@ -105,37 +105,35 @@ void cli_cancel(
     size_t row = std::stoull(id.substr(8, 1));
     size_t col = std::stoull(id.substr(9, 2));
 
-    if (trip_id == 0 || trip_id > Bucket_rc.size() ||
-        trip_id > Bucket_seat.size() ||
-        trip_id > Bucket_customer.size()) {
+    if (trip_id >= Bucket_rc.size() ) {
         std::cout << "Invalid trip ID\n";
         return;
     }
 
-    if (row >= Bucket_rc[trip_id - 1][0] ||
-        col >= Bucket_rc[trip_id - 1][1]) {
+    if (row >= Bucket_rc[trip_id][0] ||
+        col >= Bucket_rc[trip_id][1]) {
         std::cout << "Invalid seat position\n";
         return;
     }
 
-    size_t pos = row * Bucket_rc[trip_id - 1][0] + col;
+    size_t pos = row * Bucket_rc[trip_id][0] + col;
 
-    if (pos >= Bucket_seat[trip_id - 1].size() ||
-        pos >= Bucket_customer[trip_id - 1].size()) {
+    if (pos >= Bucket_seat[trip_id].size() ||
+        pos >= Bucket_customer[trip_id].size()) {
         std::cout << "Invalid seat position\n";
         return;
     }
 
     // Remove ticket and release seat
     Bucket_ticket.remove(id);
-    Bucket_seat[trip_id - 1][pos] = '0';
+    Bucket_seat[trip_id][pos] = '0';
 
     std::cout << "Ticket cancelled successfully\n";
 
     // Check waiting customers
     Customer customer;
 
-    if (Bucket_customer[trip_id - 1][pos].dequeue(customer)) {
+    if (Bucket_customer[trip_id][pos].dequeue(customer)) {
         std::cout << "Next customer: "
                   << customer.user_name << '\n';
 

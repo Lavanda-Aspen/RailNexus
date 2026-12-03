@@ -37,7 +37,7 @@ namespace data {
 
                 if (from == to) continue;
 
-                if (rand() % 100 > 30) continue;
+                if (rand() % TOTAL_STATION > AVERAGE_NEIGHBOURS) continue;
                 
                 snprintf(trip_data.trip_id, 7, "%06zu", trip_id);
                 snprintf(trip_data.from, 6, "%05zu", from);
