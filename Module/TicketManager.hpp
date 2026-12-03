@@ -73,4 +73,81 @@ void cli_find(const std::string cmd,
         }
     }
 }
+void cli_cancel(
+    const std::string cmd,
+    HashMap<std::string, Ticket>& Bucket_ticket,
+    Vector<Vector<size_t>>& Bucket_rc,
+    Vector<Vector<char>>& Bucket_seat,
+    Vector<Vector<PriorityQueue<Customer>>>& Bucket_customer
+) {
+    if (cmd != "cancel") return;
+
+    std::string id;
+    std::cin >> id;
+
+    // Check ticket ID
+    if (id.length() != 11 ||
+        id.substr(0, 2) != "VE" ||
+        id.find_first_not_of("0123456789", 2) != std::string::npos) {
+        std::cout << "Invalid ticket ID\n";
+        return;
+    }
+
+    Ticket ticket_data;
+
+    if (!Bucket_ticket.get(id, ticket_data)) {
+        std::cout << "Ticket not found\n";
+        return;
+    }
+
+    // Get trip ID, row and column
+    size_t trip_id = std::stoull(id.substr(2, 6));
+    size_t row = std::stoull(id.substr(8, 1));
+    size_t col = std::stoull(id.substr(9, 2));
+
+    if (trip_id == 0 || trip_id > Bucket_rc.size() ||
+        trip_id > Bucket_seat.size() ||
+        trip_id > Bucket_customer.size()) {
+        std::cout << "Invalid trip ID\n";
+        return;
+    }
+
+    if (row >= Bucket_rc[trip_id - 1][0] ||
+        col >= Bucket_rc[trip_id - 1][1]) {
+        std::cout << "Invalid seat position\n";
+        return;
+    }
+
+    size_t pos = row * Bucket_rc[trip_id - 1][0] + col;
+
+    if (pos >= Bucket_seat[trip_id - 1].size() ||
+        pos >= Bucket_customer[trip_id - 1].size()) {
+        std::cout << "Invalid seat position\n";
+        return;
+    }
+
+    // Remove ticket and release seat
+    Bucket_ticket.remove(id);
+    Bucket_seat[trip_id - 1][pos] = '0';
+
+    std::cout << "Ticket cancelled successfully\n";
+
+    // Check waiting customers
+    Customer customer;
+
+    if (Bucket_customer[trip_id - 1][pos].dequeue(customer)) {
+        std::cout << "Next customer: "
+                  << customer.user_name << '\n';
+
+        place_ticket(
+            Bucket_ticket,
+            customer.trip_id,
+            customer.row,
+            customer.col,
+            customer.user_name,
+            Bucket_rc,
+            Bucket_seat
+        );
+    }
+}
 }
