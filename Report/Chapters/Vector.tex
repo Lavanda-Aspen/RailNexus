@@ -1,0 +1,209 @@
+\section{Tổng quan}
+
+\textbf{Mục đích xây dựng thư viện \texttt{Vector.hpp}:} Nhằm cung cấp cấu trúc dữ liệu mảng động tổng quát, cho phép quản lý vùng nhớ cấp phát động liên tiếp, tự động mở rộng sức chứa khi thêm phần tử và hỗ trợ truy xuất trực tiếp thông qua chỉ số.
+
+\section{Cấu trúc và thuật toán}
+
+Trạng thái vùng nhớ của đối tượng được quản lý thông qua ba thuộc tính nội bộ trong phạm vi \texttt{private}:
+\begin{itemize}
+    \item \texttt{data\_} (\texttt{T*}): Con trỏ trỏ tới vùng nhớ động liên tiếp trên Heap dùng để chứa các phần tử.
+    \item \texttt{size\_} (\texttt{size\_t}): Số lượng phần tử thực tế đang hiện diện trong mảng.
+    \item \texttt{capacity\_} (\texttt{size\_t}): Sức chứa tối đa của vùng nhớ đã cấp phát, luôn thỏa mãn điều kiện $0 \le \text{size\_} \le \text{capacity\_}$.
+\end{itemize}
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{5.5cm}|X|}
+\hline
+\textbf{Phương thức / Toán tử} & \textbf{Chức năng chính} \\
+\hline
+\texttt{Vector(size\_t cap = 0)} & Hàm khởi tạo \texttt{Vector} rỗng, cấp phát vùng nhớ ban đầu với sức chứa bằng \texttt{cap}. Nếu \texttt{cap} bằng 0, sức chứa mặc định được thiết lập là 2. \\
+\hline
+\texttt{\~{}Vector()} & Hàm hủy thu hồi toàn bộ vùng nhớ động \texttt{data\_} khi đối tượng kết thúc vòng đời. \\
+\hline
+\texttt{void grow()} \textit{(private)} & Nhân đôi sức chứa (\texttt{capacity\_}), cấp phát vùng nhớ mới, sao chép dữ liệu cũ và giải phóng mảng cũ. \\
+\hline
+\texttt{void clear()} & Giải phóng vùng nhớ hiện tại và đặt lại mảng về trạng thái rỗng ban đầu (\texttt{size\_ = 0}, \texttt{capacity\_ = 2}). \\
+\hline
+\texttt{void push\_back(const T\& value)} & Chèn phần tử \texttt{value} vào cuối mảng; tự động gọi \texttt{grow()} khi mảng đạt giới hạn sức chứa. \\
+\hline
+\texttt{void pop\_back()} & Loại bỏ phần tử cuối cùng khỏi phạm vi các phần tử đang được quản lý bằng cách giảm \texttt{size\_} đi 1 đơn vị. Thao tác yêu cầu \texttt{Vector} không rỗng; phiên bản hiện tại chưa kiểm tra điều kiện này. \\
+\hline
+\texttt{T\& operator[](size\_t index)} & Trả về tham chiếu tới phần tử tại vị trí \texttt{index}. Khi chỉ số vượt phạm vi, chương trình in thông báo lỗi và trả về phần tử tại vị trí đầu tiên. Cách xử lý này chưa đảm bảo an toàn cho thao tác truy xuất ngoài phạm vi. \\
+\hline
+\texttt{Vector\& operator=(const Vector<T>\& other)} & Thực hiện phép gán giữa hai đối tượng \texttt{Vector} bằng cơ chế sao chép sâu: cấp phát vùng nhớ mới và sao chép các phần tử hiện có từ đối tượng nguồn sang đối tượng đích. \\
+\hline
+\texttt{size\_t size()} & Trả về số lượng phần tử hiện có trong mảng (\texttt{size\_}). \\
+\hline
+\texttt{void show()} & In lần lượt giá trị các phần tử đang lưu trong mảng ra luồng xuất chuẩn (\texttt{std::cout}). \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection*{Thuật toán cốt lõi}
+\begin{itemize}
+    \item \textbf{Mở rộng sức chứa tự động (\texttt{grow()})}
+\end{itemize}
+
+\begin{lstlisting}[language=C++]
+void grow() {
+    capacity_ *= 2;
+    T* new_data_ = new T[capacity_];
+    for (size_t i = 0; i < size_; i++) {
+        new_data_[i] = data_[i];
+    }
+    delete[] data_;
+    data_ = new_data_;
+}
+\end{lstlisting}
+
+\begin{itemize}
+    \item \textbf{Phân tích thuật toán:} Hàm \texttt{grow()} mở rộng bộ nhớ khi mảng không còn chỗ trống thông qua \texttt{capacity\_ *= 2} để tăng sức chứa theo hàm mũ giúp hạn chế số lần cấp phát. Sau đó, hàm xin cấp phát một mảng động mới để chứa dữ liệu cũ, giải phóng mảng \texttt{data\_} và gán lại \texttt{new\_data\_} cho \texttt{data\_}.
+\end{itemize}
+
+\section{Phân tích độ phức tạp}
+
+\subsection{Quy ước và công thức tăng sức chứa}
+
+\textbf{Quy ước ký hiệu và chi phí cơ bản:}
+\begin{itemize}
+    \item $n$ là số lượng phần tử thực tế đang lưu trữ trong mảng (\texttt{size\_}).
+    \item $C$ là sức chứa tối đa của vùng nhớ động đã cấp phát (\texttt{capacity\_}), $C_0 = 2$ (khi \texttt{cap = 0}).
+    \item Các phép toán cơ bản trên một phần tử kiểu \texttt{T} (khởi tạo mặc định khi gọi \texttt{new T[...]}, phép gán \texttt{=}, truy xuất địa chỉ con trỏ) được quy ước có chi phí thời gian hằng số $O(1)$. Trường hợp \texttt{T} là kiểu cấu trúc phức tạp, chi phí thực tế sẽ nhân thêm độ phức tạp của phép sao chép kiểu \texttt{T}.
+\end{itemize}
+
+\textbf{Công thức tăng trưởng sức chứa (\texttt{capacity\_}):}
+\begin{itemize}
+    \item Với mảng có $n$ phần tử ($n \ge 3$), tổng số lần thực hiện mở rộng bộ nhớ là:
+    \[
+        k = \lfloor \log_2(n - 1) \rfloor
+    \]
+    \item Tổng số lượt sao chép trong toàn bộ quá trình tăng trưởng từ $0$ lên $n$ phần tử là tổng cấp số nhân:
+    \[
+        S = 2 + 4 + 8 + \dots + 2^k = 2^{k+1} - 2 \le 2(n - 1) - 2 < 2n
+    \]
+    Từ $S < 2n$ cho thấy tổng chi phí sao chép khi mở rộng bộ nhớ tỷ lệ tuyến tính với số phần tử $n$.
+\end{itemize}
+
+\subsection{Độ phức tạp thời gian}
+
+Tổng chi phí thực hiện chuỗi $n$ thao tác \texttt{push\_back()} liên tiếp từ mảng rỗng:
+\[
+    T(n) = n + S < 3n = O(n)
+\]
+Chi phí trung bình cho mỗi thao tác \texttt{push\_back()} là $O(1)$.
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{5.2cm}|c|c|X|}
+\hline
+\textbf{Phương thức / Toán tử} & \textbf{Trung bình} & \textbf{Xấu nhất} & \textbf{Ghi chú kỹ thuật} \\
+\hline
+\texttt{Vector(cap = 0)} & $O(1)$ & $O(1)$ & Khởi tạo ban đầu \texttt{capacity\_ = 2}; tổng quát $O(\text{cap})$. \\
+\hline
+\texttt{\~{}Vector()} & $O(1)$ & $O(1)$ & Giải phóng mảng động. \\
+\hline
+\texttt{grow()} \textit{(private)} & $O(n)$ & $O(n)$ & Cấp phát vùng nhớ $2C$ và sao chép toàn bộ $n$ phần tử. \\
+\hline
+\texttt{push\_back(value)} & $O(1)^*$ & $O(n)$ & Xấu nhất $O(n)$ khi gọi \texttt{grow()}. \\
+\hline
+\texttt{pop\_back()} & $O(1)$ & $O(1)$ & Chỉ giảm 1 đơn vị. \\
+\hline
+\texttt{operator[](index)} & $O(1)$ & $O(1)$ & Truy cập trực tiếp địa chỉ ô nhớ của mảng nên $O(1)$. \\
+\hline
+\texttt{operator=(other)} & $O(m)$ & $O(m)$ & Sao chép $m$ phần tử. \\
+\hline
+\texttt{clear()} & $O(1)$ & $O(1)$ & Giải phóng mảng cũ và cấp phát lại mảng mới kích thước 2. \\
+\hline
+\texttt{size()} & $O(1)$ & $O(1)$ & Trả về trực tiếp giá trị thuộc tính \texttt{size\_}. \\
+\hline
+\texttt{show()} & $O(n)$ & $O(n)$ & Duyệt toàn bộ $n$ phần tử. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Mã nguồn}
+
+\begin{lstlisting}[language=C++]
+#pragma once
+#include <iostream>
+
+template <typename T>
+class Vector {
+private:
+    T* data_;
+    size_t size_;
+    size_t capacity_;
+
+    void grow() {
+        capacity_ *= 2;
+        T* new_data_ = new T[capacity_];
+        for (size_t i = 0; i < size_; i++) {
+            new_data_[i] = data_[i];
+        }
+        delete[] data_;
+        data_ = new_data_;
+    }
+
+public:
+    Vector(size_t cap = 0) {
+        capacity_ = (cap > 0) ? cap : 2;
+        size_ = 0;
+        data_ = new T[capacity_];
+    }
+
+    void push_back(const T& value) {
+        if (size_ >= capacity_) grow();
+        data_[size_] = value;
+        size_++;
+    }
+
+    void pop_back() {
+        size_--;
+    }
+
+    size_t size() {
+        return size_;
+    }
+
+    T& operator[](size_t index) {
+        if (index >= size_) {
+            std::cerr << "index is out of bound" << std::endl;
+            return data_[0];
+        }
+        return data_[index];
+    }
+
+    void clear() {
+        delete[] data_;
+        capacity_ = 2;
+        size_ = 0;
+        data_ = new T[capacity_];
+    }
+
+    Vector& operator=(const Vector<T>& other) {
+        if (this == &other) return *this;
+        capacity_ = other.capacity_;
+        size_ = other.size_;
+        delete[] data_;
+        data_ = new T[capacity_];
+        for (size_t i = 0; i < size_; i++) {
+            data_[i] = other.data_[i];
+        }
+        return *this;
+    }
+
+    void show() {
+        for (size_t i = 0; i < size_; i++) {
+            std::cout << data_[i] << " ";
+        }
+        std::cout << '\n';
+    }
+
+    ~Vector() {
+        delete[] data_;
+    }
+};
+\end{lstlisting}
