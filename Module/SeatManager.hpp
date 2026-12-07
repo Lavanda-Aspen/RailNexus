@@ -81,7 +81,7 @@ namespace SeatManager {
             std::string user_name; std::cin >> user_name;
         }
 
-        size_t pos = row * Bucket_rc[trip_id][0] + col;
+        size_t pos = row * Bucket_rc[trip_id][1] + col;
         char status = Bucket_seat[trip_id][pos];
 
         if (status == '0') {
