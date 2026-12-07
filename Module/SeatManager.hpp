@@ -45,7 +45,7 @@ namespace SeatManager {
             std::cout << "\n" << std::setw(2) << r << " | ";
             for (size_t c = 0; c < cols; c++) {
                 char status = 'x';
-                if (bucket_seat[trip_id][r * rows + c] == '0') status = ' ';
+                if (bucket_seat[trip_id][r * cols + c] == '0') status = ' ';
 
                 std::cout << "[" << status << "] ";
             }
