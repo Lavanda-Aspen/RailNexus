@@ -89,6 +89,25 @@ public:
         }
         std::cout << '\n';
     }
+    
+    void expand(size_t size) {
+        if (size <= size_) {
+            std::cout << "can't expand" << std::endl;
+            return;
+        }
+
+        capacity_ = size;
+
+        T* new_data_ = new T[capacity_];
+        for (size_t i = 0; i < size_; i++) {
+            new_data_[i] = data_[i];
+        }
+
+        size_ = size;
+
+        delete[] data_;
+        data_ = new_data_;
+    }
 
     ~Vector() {
         delete[] data_;

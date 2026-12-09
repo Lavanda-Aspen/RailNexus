@@ -48,11 +48,11 @@ int main() {
 
 
 
-
     data::load_graph(trip_file, graph);
     data::load_seat(bucket_seat, bucket_rc, seat_file);
     data::load_ticket(ticket_file, Bucket_ticket);
     data::init_Bucket_customer(Bucket_customer, bucket_rc);
+
 
 
 

@@ -50,13 +50,13 @@ namespace TicketManager {
             return;
         }
 
-        std::cout << "Ticket ID: " << ticket_data.ticket_id << '\n';
-        std::cout << "Name: " << ticket_data.name << '\n';
+        std::cout << "Ticket ID: " << ticket_data.ticket_id << " | ";
+        std::cout << "Name: " << ticket_data.name << " | ";
 
         std::string trip_id = id.substr(2, 6);
 
-        std::cout << "Trip ID: " << trip_id << '\n';
-        std::cout << "Row: " << id.substr(8, 1) << '\n';
+        std::cout << "Trip ID: " << trip_id << " | ";
+        std::cout << "Row: " << id.substr(8, 1) << " | ";
         std::cout << "Column: " << id.substr(9, 2) << '\n';
 
         Trip trip_data;
@@ -67,10 +67,10 @@ namespace TicketManager {
             reinterpret_cast<char*>(&trip_data), sizeof(Trip))) {
 
             if (trip_id == trip_data.trip_id) {
-                std::cout << "From: " << trip_data.from << '\n';
-                std::cout << "To: " << trip_data.to << '\n';
-                std::cout << "Price: " << trip_data.price << " K VND\n";
-                std::cout << "Time: " << trip_data.minute << " minutes\n";
+                std::cout << "From: " << trip_data.from << " | ";
+                std::cout << "To: " << trip_data.to << " | ";
+                std::cout << "Price: " << trip_data.price << " K VND | ";
+                std::cout << "Time: " << trip_data.minute << " minutes | ";
                 break;
             }
         }
@@ -96,8 +96,7 @@ namespace TicketManager {
 
         // Check ticket ID
         if (id.length() != 11 ||
-            id.substr(0, 2) != "VE" ||
-            id.find_first_not_of("0123456789", 2) != std::string::npos) {
+            id.substr(0, 2) != "VE") {
             std::cout << "Invalid ticket ID\n";
             return;
         }
@@ -114,9 +113,7 @@ namespace TicketManager {
         size_t row = std::stoull(id.substr(8, 1));
         size_t col = std::stoull(id.substr(9, 2));
 
-        if (trip_id == 0 || trip_id > Bucket_rc.size() ||
-            trip_id > Bucket_seat.size() ||
-            trip_id > Bucket_customer.size()) {
+        if (trip_id >= Bucket_rc.size()) {
             std::cout << "Invalid trip ID\n";
             return;
         }
@@ -129,8 +126,7 @@ namespace TicketManager {
 
         size_t pos = row * Bucket_rc[trip_id][1] + col;
 
-        if (pos >= Bucket_seat[trip_id].size() ||
-            pos >= Bucket_customer[trip_id].size()) {
+        if (pos >= Bucket_seat[trip_id].size()) {
             std::cout << "Invalid seat position\n";
             return;
         }

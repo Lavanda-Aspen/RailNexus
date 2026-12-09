@@ -161,14 +161,24 @@ namespace data {
 
     void init_Bucket_customer(Vector<Vector<PriorityQueue<Customer>>>& Bucket_customer, Vector<Vector<size_t>>& Bucket_rc) {
 
-        for (size_t i = 0; i < Bucket_rc.size(); i++) {
+        auto start = std::chrono::steady_clock::now();
+        Bucket_customer.expand(Bucket_rc.size());
+
+        for (size_t i = 0; i < Bucket_customer.size(); i++) {
             Vector<PriorityQueue<Customer>> trip;
+            trip.expand(Bucket_rc[i][0] * Bucket_rc[i][1]);
+            Bucket_customer[i].expand(Bucket_rc[i][0] * Bucket_rc[i][1]);
+            
             for (size_t j = 0; j < Bucket_rc[i][0] * Bucket_rc[i][1]; j++) {
                 PriorityQueue<Customer> Q(MAX_WAITING_CUSTOMER);
-                trip.push_back(Q); 
+                trip[j] = Q; 
             }
-            Bucket_customer.push_back(trip);
+            Bucket_customer[i] = trip;
         }
+
+        auto end = std::chrono::steady_clock::now();
+        auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+        std::cout << "init_Bucket_customer: " << ms.count() << " ms\n"; 
     }
 }
 
