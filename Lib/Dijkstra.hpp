@@ -67,6 +67,9 @@ inline void Dijkstra(const std::string cmd, size_t start, size_t end,
                      Vector<Vector<edge>>& Bucket,
                      Vector<Vector<edge>>& graph) {
     if (cmd != "price" && cmd != "time") return;
+
+    auto s = std::chrono::steady_clock::now();
+
     dijkstra_path(cmd == "price", start, end, Bucket, graph);
     if (Bucket.size() == 0) {
         std::cout << "No route found\n";
@@ -77,4 +80,8 @@ inline void Dijkstra(const std::string cmd, size_t start, size_t end,
         std::cout << " -> " << Bucket[0][i].to;
     }
     std::cout << '\n';
+
+    auto e = std::chrono::steady_clock::now();
+    auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(e - s);
+    std::cout << "Dijkstra: " << ms.count() << " ms\n"; 
 }

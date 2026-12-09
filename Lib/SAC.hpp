@@ -3,10 +3,17 @@
 
 inline const size_t SEATS_PER_CABIN = 20;
 inline const size_t MAX_NAME_LENGTH = 30;
-inline const size_t TOTAL_STATION = 20;
+inline const size_t TOTAL_STATION = 20;         // Tổng số trạm bắt đầu từ 0 - (TOTAL_SATION - 1)
+inline const size_t NEIGHBOUR = 5;               // 'Trung bình' mỗi trạm sẽ nối đến (NEIGHBOUR) trạm khác
 inline const size_t MAX_WAITING_CUSTOMER = 2;
+
 inline const size_t MAX_ROWS = 4;
+inline const size_t MIN_ROWS = 2;
 inline const size_t MAX_COLS = 8;
+inline const size_t MIN_COLS = 5;
+
+// tổng số chuyến là (TOTAL_STATION * NEIGHBOUR) và trung bình mỗi chuyến là có (MAX_ROWS + MIN_ROWS) / 2 * (MAX_COLS + MIN_COLS) / 2 chỗ ngồi
+inline const size_t suitable_size = (TOTAL_STATION * NEIGHBOUR);
 
 
 typedef struct {
