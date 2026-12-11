@@ -3,8 +3,10 @@
 
 #include <iostream>
 #include <string>
+#include <chrono>
 #include "SAC.hpp"
 #include "Vector.hpp"
+
 
 void print_DFS(Vector<Vector<edge>>& Bucket, size_t start) {
     for (size_t i = 0; i < Bucket.size(); i++) {
@@ -43,6 +45,8 @@ void DFS_recursion(size_t start, size_t end, size_t max, Vector<Vector<edge>>& B
 void DFS(const std::string cmd, size_t start, size_t end, Vector<Vector<edge>>& Bucket, Vector<Vector<edge>>& graph) {
     if (cmd != "DFS") return;
 
+    auto s = std::chrono::steady_clock::now();
+
     size_t max ; std::cin >> max;
 
     Bucket.clear();
@@ -52,4 +56,8 @@ void DFS(const std::string cmd, size_t start, size_t end, Vector<Vector<edge>>& 
     DFS_recursion(start, end, max, Bucket, graph, temp, visited);
 
     print_DFS(Bucket, start);
+
+    auto e = std::chrono::steady_clock::now();
+    auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(e - s);
+    std::cout << "DFS: " << ms.count() << " ms\n"; 
 }

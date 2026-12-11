@@ -31,7 +31,12 @@ namespace router {
             station_B >= TOTAL_STATION ||
             cmd1 != "to") {
 
-            std::cout << "Invalid command\n";
+            std::cout << "Invalid station\n";
+            return;
+        }
+
+        if (station_A == station_B) {
+            std::cout << "you already at station " << station_A << "!\n";
             return;
         }
 

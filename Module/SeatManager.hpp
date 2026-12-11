@@ -17,18 +17,18 @@
 namespace SeatManager {
     void print_seat_data(size_t trip_id, std::fstream& trip_file, Vector<Vector<char>>& bucket_seat, Vector<Vector<size_t>>& bucket_rc) {
         trip_file.clear();
-        trip_file.seekg((trip_id - 1) * (sizeof(Trip) + 1), std::ios::beg);
+        trip_file.seekg(trip_id * sizeof(Trip), std::ios::beg);
 
         Trip trip_data;
-        trip_file.read(reinterpret_cast<char*>(&trip_data), sizeof(Trip) + 1);
+        trip_file.read(reinterpret_cast<char*>(&trip_data), sizeof(Trip));
         
         size_t from = std::stoull(trip_data.from);
         size_t to = std::stoull(trip_data.to);
         size_t price = std::stoull(trip_data.price);
         size_t minute = std::stoull(trip_data.minute);
         size_t hour = minute / 60;
-        size_t rows = bucket_rc[trip_id - 1][0];
-        size_t cols = bucket_rc[trip_id - 1][1];
+        size_t rows = bucket_rc[trip_id][0];
+        size_t cols = bucket_rc[trip_id][1];
 
         std::cout << "\nTrip id: " << trip_id << " | route: " << from << " -> " << to << " | price: " << price << " | time: " << std::setw(2) << hour << ":" << std::setw(2) << std::setfill('0') << minute % 60 << "\n" << std::endl;
 
@@ -45,7 +45,7 @@ namespace SeatManager {
             std::cout << "\n" << std::setw(2) << r << " | ";
             for (size_t c = 0; c < cols; c++) {
                 char status = 'x';
-                if (bucket_seat[trip_id - 1][r * rows + c] == '0') status = ' ';
+                if (bucket_seat[trip_id][r * cols + c] == '0') status = ' ';
 
                 std::cout << "[" << status << "] ";
             }
@@ -66,7 +66,7 @@ namespace SeatManager {
             return;
         }
 
-        if (row >= Bucket_rc[trip_id - 1][0] || col >= Bucket_rc[trip_id - 1][1]) {
+        if (row >= Bucket_rc[trip_id][0] || col >= Bucket_rc[trip_id][1]) {
             std::cout << "row and col is out of index\n";
             Stack_trip.pop();
             return;
@@ -81,22 +81,22 @@ namespace SeatManager {
             std::string user_name; std::cin >> user_name;
         }
 
-        size_t pos = row * Bucket_rc[trip_id - 1][0] + col;
-        char status = Bucket_seat[trip_id - 1][pos];
+        size_t pos = row * Bucket_rc[trip_id][1] + col;
+        char status = Bucket_seat[trip_id][pos];
 
         if (status == '0') {
             TicketManager::place_ticket(Bucket_ticket, trip_id, row, col, user_name, Bucket_rc, Bucket_seat);
             return;
         }
 
-        if (Bucket_customer[trip_id - 1][pos].isFull()) {
+        if (Bucket_customer[trip_id][pos].isFull()) {
             std::cout << "this seat is already full! pls choose anther :(\n";
             Stack_trip.pop();
             return;
         }
 
         std::cout << "you have been added to the waiting seats\n";
-        Bucket_customer[trip_id - 1][pos].enqueue({user_name, money, trip_id, row, col});
+        Bucket_customer[trip_id][pos].enqueue({user_name, money, trip_id, row, col});
     }
 
   void cli_pick(std::string cmd, Vector<Vector<edge>>& Bucket, size_t start, std::fstream& trip_file, Vector<Vector<char>>& Bucket_seat, Vector<Vector<size_t>>& Bucket_rc, HashMap<std::string, Ticket>& Bucket_ticket, Vector<Vector<PriorityQueue<Customer>>>& Bucket_customer) {
