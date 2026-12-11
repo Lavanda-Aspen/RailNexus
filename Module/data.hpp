@@ -14,7 +14,7 @@ void init_seat_cells(std::fstream& seat_file, Seat& seat_data, size_t rows, size
     size_t size = rows * cols;
     for (size_t i = 0; i < size; i++) {
         if (rand() % 100 > 30) {
-            seat_file.write("0", 1);
+            seat_file.write("1", 1);
             size_t r = (i / cols);
             size_t c = (i % cols);
 
@@ -25,7 +25,7 @@ void init_seat_cells(std::fstream& seat_file, Seat& seat_data, size_t rows, size
 
             ticket_file.write(reinterpret_cast<const char*>(&ticket_data), sizeof(ticket_data));
         } else {
-            seat_file.write("1", 1);
+            seat_file.write("0", 1);
         }
     }
     seat_file.write("\0\n", 2);
