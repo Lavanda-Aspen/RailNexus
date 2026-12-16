@@ -1,0 +1,331 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[vietnamese, english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\babelfont{tt}{Noto Sans Mono}
+
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+
+\definecolor{codebg}{HTML}{FFFFFF}
+\definecolor{codeborder}{HTML}{CCCCCC}
+\definecolor{codekeyword}{HTML}{0033B3}
+\definecolor{codetype}{HTML}{00627A}
+\definecolor{codestring}{HTML}{067D17}
+\definecolor{codecomment}{HTML}{8C8C8C}
+\definecolor{codenumber}{HTML}{666666}
+
+\lstset{
+    language=C++,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeborder},
+    framerule=0.6pt,
+    xleftmargin=2.6em,
+    framexleftmargin=2.4em,
+    numbers=left,
+    numberstyle=\footnotesize\ttfamily\color{codenumber},
+    numbersep=8pt,
+    basicstyle=\small\ttfamily\color{black},
+    keywordstyle=\color{codekeyword}\bfseries,
+    morekeywords={size_t, nullptr},
+    stringstyle=\color{codestring},
+    commentstyle=\color{codecomment}\itshape,
+    tabsize=4,
+    showstringspaces=false,
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true,
+    aboveskip=10pt,
+    belowskip=10pt
+}
+
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue
+}
+
+\begin{document}
+
+\section{Tổng quan}
+\textbf{Mục đích xây dựng thư viện \texttt{HashMap.hpp}:} Thư viện xây dựng một cấu trúc dữ liệu ánh xạ khóa--giá trị (\textit{key--value}) bằng ngôn ngữ C++. Cấu trúc cho phép thêm hoặc cập nhật giá trị theo khóa, tìm kiếm khóa, kiểm tra khóa có tồn tại và xóa phần tử.
+
+Thay vì tìm kiếm khóa chuỗi bằng cách duyệt và so sánh tuần tự tốn thời gian $O(n)$, thư viện sử dụng hàm băm để chuyển đổi chuỗi khóa thành số nguyên và trực tiếp chỉ ra vị trí lưu trữ trong mảng ($\text{Chuỗi} \rightarrow \text{Hàm băm} \rightarrow \text{Số} \rightarrow \text{Vị trí cần tìm}$). Nhờ đó, các thao tác truy xuất đạt độ phức tạp trung bình $O(1)$; lớp được khai báo dạng \texttt{template} với hai kiểu \texttt{K}, \texttt{V} và kết hợp danh sách liên kết đơn để xử lý va chạm.
+\section{Cấu trúc và thuật toán}
+
+Mỗi phần tử trong bảng băm được đóng gói trong một nút \texttt{HashNode<K, V>} gồm ba thành phần: \texttt{key} (khóa), \texttt{value} (giá trị) và con trỏ \texttt{next} trỏ tới nút tiếp theo trong danh sách liên kết tại cùng vị trí băm.
+
+Trạng thái của bảng băm \texttt{HashMap<K, V>} được quản lý thông qua ba thuộc tính nội bộ trong phạm vi \texttt{private}:
+\begin{itemize}
+    \item \texttt{table} (\texttt{HashNode<K, V>**}): Mảng con trỏ; mỗi ô trỏ đến đầu danh sách liên kết của một vị trí băm hoặc là \texttt{nullptr} nếu chưa có phần tử.
+    \item \texttt{capacity} (\texttt{size\_t}): Số lượng vị trí (ngăn chứa) trong bảng băm, mặc định khởi tạo bằng \texttt{101}.
+    \item \texttt{currentSize} (\texttt{size\_t}): Số lượng cặp khóa--giá trị thực tế hiện đang được lưu trữ trong bảng, luôn thỏa mãn $\texttt{currentSize} \ge 0$.
+\end{itemize}
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{|>{\ttfamily\raggedright\arraybackslash}p{4.8cm}|X|}
+\hline
+\textrm{\textbf{Phương thức / Toán tử}} & \textbf{Chức năng chính} \\
+\hline
+HashMap(size\_t cap = 101) & Khởi tạo bảng băm có \texttt{cap} vị trí, mặc định là 101; các ô ban đầu được đặt thành \texttt{nullptr}. \\
+\hline
+\textasciitilde HashMap() & Gọi \texttt{clear()} để giải phóng toàn bộ các nút, sau đó giải phóng mảng \texttt{table}. \\
+\hline
+void clear() & Duyệt từng vị trí, xóa toàn bộ danh sách liên kết tại vị trí đó và đặt \texttt{currentSize} về 0. \\
+\hline
+void put(const K\& key, const V\& value) & Thêm cặp khóa--giá trị mới vào đầu danh sách liên kết tại vị trí băm. Nếu khóa đã tồn tại, cập nhật giá trị hiện tại. \\
+\hline
+bool get(const K\& key, V\& outValue) const & Tìm khóa; nếu tìm thấy, chép giá trị vào \texttt{outValue} và trả về \texttt{true}, ngược lại trả về \texttt{false}. \\
+\hline
+bool containsKey(const K\& key) const & Kiểm tra khóa có tồn tại trong bảng hay không. \\
+\hline
+bool remove(const K\& key) & Xóa phần tử có khóa tương ứng; trả về \texttt{true} nếu xóa thành công, nếu không thì trả về \texttt{false}. \\
+\hline
+size\_t size() const & Trả về số cặp khóa--giá trị hiện có (\texttt{currentSize}). \\
+\hline
+size\_t hashKey(const size\_t\& key) const (private) & Tính vị trí băm cho khóa kiểu \texttt{size\_t} bằng phép chia lấy dư \texttt{key \% capacity}. \\
+\hline
+size\_t hashKey(const std::string\& key) const (private) & Tính vị trí băm cho khóa chuỗi bằng công thức băm đa thức cơ số nguyên tố 31. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection*{Thuật toán cốt lõi}
+\textbf{Hàm băm đa thức cho chuỗi ký tự (\texttt{hashKey()})}
+
+\begin{lstlisting}
+size_t hashKey(const std::string &key) const {
+    size_t hash = 0;
+    for (size_t i = 0; i < key.length(); i++) {
+        hash = (hash * 31 + static_cast<size_t>(key[i])) % capacity;
+    }
+    return hash;
+}
+\end{lstlisting}
+
+\textbf{Phân tích thuật toán:} Hàm \texttt{hashKey(const std::string\& key)} duyệt qua từng ký tự của chuỗi khóa và cập nhật giá trị băm theo công thức băm đa thức cơ số nguyên tố $31$. Phép chia lấy dư \texttt{\% capacity} được thực hiện ngay trong mỗi vòng lặp nhằm tránh tràn số và đưa kết quả về một chỉ số hợp lệ trong bảng; khi xảy ra va chạm, các phần tử có cùng chỉ số băm được nối vào đầu danh sách liên kết đơn tại ô tương ứng.
+
+\section{Phân tích độ phức tạp}
+
+\subsection{Quy ước và hệ số tải}
+
+Quy ước ký hiệu và chi phí cơ bản:
+\begin{itemize}
+    \item $n$ là số lượng phần tử thực tế đang lưu trữ trong bảng (\texttt{currentSize}).
+    \item $C$ là số lượng vị trí trong bảng băm (\texttt{capacity}), mặc định $C = 101$.
+    \item $L$ là độ dài của khóa chuỗi; trong hệ thống RailNexus mọi mã vé đều có độ dài cố định $L = 11$ ký tự nên chi phí tính hàm băm \texttt{hashKey()} là hằng số $O(1)$.
+\end{itemize}
+
+\textbf{Công thức hệ số tải (\textit{Load Factor}):}
+
+Hệ số tải trung bình của bảng băm được xác định bởi:
+\[\alpha = \frac{n}{C}\]
+
+Độ phức tạp trung bình của các thao tác tìm kiếm phụ thuộc vào cách phân bố khóa và hệ số tải. Thư viện hiện chưa tự động tăng kích thước bảng (\textit{rehash}), nên khi số phần tử $n$ tăng mà \texttt{capacity} giữ nguyên, hệ số tải $\alpha$ cũng tăng theo.
+
+\subsection{Độ phức tạp thời gian}
+
+Các độ phức tạp trung bình trong bảng giả định việc phân bố khóa tương đối đều. Nếu nhiều khóa rơi vào cùng một vị trí, các thao tác \texttt{put()}, \texttt{get()}, \texttt{containsKey()} và \texttt{remove()} có thể phải duyệt danh sách dài, dẫn đến độ phức tạp xấu nhất $O(n)$.
+
+Bảng tổng hợp độ phức tạp thời gian của các phương thức (với $n$ là số phần tử hiện tại và $C$ là \texttt{capacity}):
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{|>{\ttfamily\raggedright\arraybackslash}p{4.4cm}|c|c|X|}
+\hline
+\textrm{\textbf{Phương thức / Toán tử}} & \textbf{Trung bình} & \textbf{Xấu nhất} & \textbf{Ghi chú kỹ thuật} \\
+\hline
+HashMap (cap = 101) & $O(C)$ & $O(C)$ & Cấp phát và khởi tạo $C$ con trỏ ngăn chứa. \\
+\hline
+\textasciitilde HashMap() & $O(C+n)$ & $O(C+n)$ & Giải phóng bảng và toàn bộ các nút trong các danh sách. \\
+\hline
+clear() & $O(C+n)$ & $O(C+n)$ & Duyệt toàn bộ $C$ vị trí và xóa mọi nút. \\
+\hline
+put (key, value) & $O(1)$ & $O(n)$ & Kỳ vọng $O(1)$; có thể phải duyệt danh sách để cập nhật khóa trùng. \\
+\hline
+get (key, outValue) & $O(1)$ & $O(n)$ & Kỳ vọng $O(1)$; tìm khóa trong danh sách tại vị trí băm. \\
+\hline
+containsKey (key) & $O(1)$ & $O(n)$ & Kỳ vọng $O(1)$; tương tự thao tác tìm kiếm. \\
+\hline
+remove (key) & $O(1)$ & $O(n)$ & Kỳ vọng $O(1)$; duyệt danh sách và cập nhật con trỏ liên kết. \\
+\hline
+size() & $O(1)$ & $O(1)$ & Trả về trực tiếp giá trị thuộc tính \texttt{currentSize}. \\
+\hline
+hashKey (key) (private) & $O(1)$ & $O(1)$ & Tổng quát $O(L)$; với mã vé cố định 11 ký tự là $O(1)$. \\
+\hline
+\end{tabularx}
+\end{table}
+
+Đối với khóa chuỗi tổng quát độ dài $L$, thời gian tìm kiếm hoặc thêm phần tử khi tính cả bước băm là $O(L + \text{số nút cần duyệt})$. Dung lượng bộ nhớ tổng thể của bảng băm là $O(C+n)$: mảng bảng cần $O(C)$ và $n$ nút phần tử cần $O(n)$.
+
+\section{Ví dụ minh họa}
+
+Xét bảng băm \texttt{Bucket\_ticket} được khởi tạo với kích thước mặc định \texttt{capacity = 101} để quản lý danh sách vé đã đặt trong hệ thống RailNexus:
+
+\begin{enumerate}
+    \item \textbf{Thêm vé mới (\texttt{put}):} Hành khách \texttt{"An"} đặt thành công ghế hàng \texttt{2}, cột \texttt{03} trên chuyến tàu \texttt{000012}, hệ thống sinh mã vé \texttt{"VE000012203"}. Hàm \texttt{hashKey("VE000012203")} tính chỉ số ngăn chứa theo công thức băm đa thức cơ số $31$:
+    \[\text{hash} = \left(\dots((86 \times 31 + 69) \bmod 101 \times 31 + 48) \dots \right) \bmod 101 = 66\]
+    Do ngăn \texttt{table[66]} đang trống (\texttt{nullptr}), hệ thống tạo nút mới chứa cặp:
+    \[(\texttt{"VE000012203"}, \text{Ticket}(\texttt{"An"}))\]
+    gắn vào đầu danh sách tại \texttt{table[66]} và tăng \texttt{currentSize = 1}.
+
+    \item \textbf{Xử lý đụng độ (\textit{Collision}):} Hành khách \texttt{"Binh"} có mã vé \texttt{"VE000015073"} cũng cho ra cùng giá trị băm $\texttt{hashKey("VE000015073")} = 66$. Khi gọi \texttt{put()}, hàm duyệt kiểm tra tại \texttt{table[66]}, xác nhận chưa trùng khóa rồi chèn nút của \texttt{"Binh"} vào \textbf{đầu danh sách liên kết} tại ngăn \texttt{66}:
+    \[\texttt{table[66]} \rightarrow [\texttt{"VE000015073"} \mid \texttt{"Binh"}] \rightarrow [\texttt{"VE000012203"} \mid \texttt{"An"}] \rightarrow \texttt{nullptr}\]
+
+    \item \textbf{Tra cứu và hủy vé (\texttt{get} \& \texttt{remove}):} Khi khách tra cứu mã \texttt{"VE000012203"}, hàm \texttt{get()} băm thẳng tới ngăn \texttt{66}, duyệt qua 2 nút để lấy thông tin hành khách \texttt{"An"}. Nếu khách yêu cầu hủy vé này, hàm \texttt{remove()} giải phóng nút \texttt{"VE000012203"}, cập nhật con trỏ \texttt{next} của nút \texttt{"Binh"} về \texttt{nullptr} và giảm \texttt{currentSize} xuống còn $1$.
+\end{enumerate}
+
+\section{Mã nguồn}
+
+\begin{lstlisting}
+#pragma once
+
+#include <string>
+
+template <typename K, typename V>
+struct HashNode {
+    K key;
+    V value;
+    HashNode<K, V> *next;
+
+    HashNode(const K &k, const V &v) {
+        key = k;
+        value = v;
+        next = nullptr;
+    }
+};
+
+template <typename K, typename V>
+class HashMap {
+private:
+    HashNode<K, V> **table;
+    size_t capacity;
+    size_t currentSize;
+
+    size_t hashKey(const size_t &key) const {
+        return key % capacity;
+    }
+
+    size_t hashKey(const std::string &key) const {
+        size_t hash = 0;
+        for (size_t i = 0; i < key.length(); i++) {
+            hash = (hash * 31 + static_cast<size_t>(key[i])) % capacity;
+        }
+        return hash;
+    }
+
+public:
+    HashMap(size_t cap = 101) {
+        capacity = cap;
+        currentSize = 0;
+        table = new HashNode<K, V>*[capacity];
+        for (size_t i = 0; i < capacity; i++) {
+            table[i] = nullptr;
+        }
+    }
+
+    ~HashMap() {
+        clear();
+        delete[] table;
+    }
+
+    void clear() {
+        for (size_t i = 0; i < capacity; i++) {
+            HashNode<K, V> *cur = table[i];
+            while (cur != nullptr) {
+                HashNode<K, V> *temp = cur;
+                cur = cur->next;
+                delete temp;
+            }
+            table[i] = nullptr;
+        }
+        currentSize = 0;
+    }
+
+    void put(const K &key, const V &value) {
+        size_t index = hashKey(key);
+        HashNode<K, V> *cur = table[index];
+
+        while (cur != nullptr) {
+            if (cur->key == key) {
+                cur->value = value;
+                return;
+            }
+            cur = cur->next;
+        }
+
+        HashNode<K, V> *newNode = new HashNode<K, V>(key, value);
+        newNode->next = table[index];
+        table[index] = newNode;
+        currentSize++;
+    }
+
+    bool get(const K &key, V &outValue) const {
+        size_t index = hashKey(key);
+        HashNode<K, V> *cur = table[index];
+
+        while (cur != nullptr) {
+            if (cur->key == key) {
+                outValue = cur->value;
+                return true;
+            }
+            cur = cur->next;
+        }
+        return false;
+    }
+
+    bool containsKey(const K &key) const {
+        size_t index = hashKey(key);
+        HashNode<K, V> *cur = table[index];
+
+        while (cur != nullptr) {
+            if (cur->key == key) {
+                return true;
+            }
+            cur = cur->next;
+        }
+        return false;
+    }
+
+    bool remove(const K &key) {
+        size_t index = hashKey(key);
+        HashNode<K, V> *cur = table[index];
+        HashNode<K, V> *prev = nullptr;
+
+        while (cur != nullptr) {
+            if (cur->key == key) {
+                if (prev == nullptr) {
+                    table[index] = cur->next;
+                } else {
+                    prev->next = cur->next;
+                }
+                delete cur;
+                currentSize--;
+                return true;
+            }
+            prev = cur;
+            cur = cur->next;
+        }
+        return false;
+    }
+
+    size_t size() const {
+        return currentSize;
+    }
+};
+\end{lstlisting}
+
+\end{document}
