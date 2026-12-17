@@ -1,24 +1,330 @@
-\chapter{Thuật toán Dijkstra}
-\section{Lý do chọn thuật toán}
-RailNexus mô hình hóa ga tàu thành đỉnh và chuyến tàu thành cung có hướng. Giá vé và thời gian di chuyển đều không âm. Dijkstra tìm hành trình có tổng trọng số nhỏ nhất, phù hợp với lệnh \texttt{price} và \texttt{time}. BFS chỉ tối ưu số chặng, còn DFS dùng để liệt kê hành trình. Với hệ thống hiện có 20 ga, lựa chọn Dijkstra bằng mảng giúp mã dễ đọc và không cần hàng đợi ưu tiên hay thư viện cấu trúc dữ liệu có sẵn.
-\section{Cách triển khai và giải thích}
-Mảng \texttt{dist} lưu chi phí tốt nhất đã tìm được; \texttt{reached} cho biết ga đã có đường đến hay chưa, nhờ đó không cần giá trị vô cực. Mảng \texttt{visited} đánh dấu ga đã xác định chi phí tối ưu. Ban đầu chỉ ga xuất phát được đánh dấu reached, chi phí bằng 0.
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Noto Sans}
+\setmonofont{Noto Sans Mono}
 
-Mỗi vòng lặp quét các ga chưa được chốt để chọn ga $u$ có chi phí nhỏ nhất. Nếu không có ga nào như vậy thì dừng. Do trọng số không âm, không thể tìm một đường ngắn hơn tới $u$ bằng cách đi qua một ga chưa chốt có chi phí lớn hơn hoặc bằng chi phí của $u$. Vì vậy có thể chốt $u$, và dừng nếu $u$ là ga đích.
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{tikz}
+\setlist[itemize]{label=-}
 
-Với mỗi cung từ $u$ đến $v$, chọn trọng số $w$ là giá hoặc thời gian tùy câu lệnh. Nếu $v$ chưa được tiếp cận hoặc $dist[u]+w<dist[v]$, cập nhật chi phí, ga tiền nhiệm và cung tiền nhiệm. Với tối đa 20 ga và trọng số chuyến tàu theo dữ liệu hiện tại (tối đa 720 phút hoặc 950 nghìn đồng), tổng chi phí của đường đi đơn nằm trong phạm vi của kiểu \texttt{size\_t}. Mảng tiền nhiệm giúp truy ngược từ ga đích về ga đầu, sau đó đảo thứ tự để đưa hành trình vào \texttt{Bucket}. Hàm giao diện nhận tiêu chí và in đường đi; logic tìm đường nằm trong hàm riêng. Nếu ga đích không được chốt thì không có hành trình hợp lệ.
+\definecolor{codebg}{HTML}{FFFFFF}
+\definecolor{codeborder}{HTML}{CCCCCC}
+\definecolor{codekeyword}{HTML}{0033B3}
+\definecolor{codetype}{HTML}{00627A}
+\definecolor{codestring}{HTML}{067D17}
+\definecolor{codecomment}{HTML}{8C8C8C}
+\definecolor{codenumber}{HTML}{666666}
 
-\section{Phân tích độ phức tạp}
-Gọi $n$ là số ga và $m$ là số cung. Khởi tạo các mảng có kích thước tương ứng số ga. Vòng ngoài chạy tối đa $n$ lần, mỗi lần quét $n$ ga để tìm ga có chi phí nhỏ nhất, nên tốn $O(n^2)$. Mỗi ga được chốt tối đa một lần, tổng số cung được xét không vượt quá $m$. Truy vết và đảo hành trình tốn $O(n)$. Vì vậy thời gian xấu nhất là $O(n^2+m)$ và bộ nhớ phụ là $O(n)$, không tính đồ thị. Bản hiện tại cấp phát theo hằng TOTAL\_STATION; phân tích theo $n$ giả định mở rộng dung lượng tương ứng.
-\section{So sánh số phép tính}
-Giả sử có $n$ ga, $m=4n$ cung. Bảng dưới đây dùng các chỉ số lý thuyết $n+m$ và $n^2+m$, không phải số lệnh CPU đo được. Với Dijkstra, $n^2$ là cận số lượt kiểm tra đỉnh trong hai vòng lặp, còn $m$ là cận số lượt xét cung. Bảng giả định tăng kích thước mảng theo $n$; chương trình hiện tại chỉ hỗ trợ 20 ga.
+\lstset{
+    language=C++,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeborder},
+    framerule=0.6pt,
+    xleftmargin=2em,
+    framexleftmargin=1.8em,
+    numbers=left,
+    numberstyle=\footnotesize\ttfamily\color{codenumber},
+    numbersep=8pt,
+    basicstyle=\small\ttfamily\color{black},
+    keywordstyle=\color{codekeyword}\bfseries,
+    morekeywords={size_t, nullptr},
+    stringstyle=\color{codestring},
+    commentstyle=\color{codecomment},
+    tabsize=4,
+    showstringspaces=false,
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true,
+    aboveskip=10pt,
+    belowskip=10pt
+}
+
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue
+}
+
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\setlength{\emergencystretch}{2em}\setlist[enumerate]{itemsep=3pt}\begin{document}
+\section{Tổng quan}
+
+\textbf{Mục đích xây dựng thư viện \texttt{Dijkstra.hpp}:} Nhằm tìm hành trình có tổng giá vé nhỏ nhất hoặc tổng thời gian di chuyển ngắn nhất từ ga xuất phát đến ga đích trong RailNexus. Thuật toán Dijkstra áp dụng cho đồ thị có trọng số không âm.
+
+\section{Cấu trúc và thuật toán}
+
+\subsection*{Tệp khai báo và thư viện}
+Chỉ thị \texttt{\#pragma once} giúp trình biên dịch xử lý một tệp tiêu đề một lần trong mỗi đơn vị biên dịch. Các chỉ thị \texttt{\#include} cung cấp những khai báo sau.
+\begin{center}\renewcommand{\arraystretch}{1.25}\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{4.8cm}|>{\raggedright\arraybackslash}X|}\hline\textbf{Tệp} & \textbf{Vai trò} \\ \hline
+\texttt{<iostream>} và \texttt{<string>} & \texttt{std::cin} đọc dữ liệu, \texttt{std::cout} in kết quả. \texttt{std::string} lưu từ khóa tìm kiếm trong \texttt{cmd}. \\ \hline
+\texttt{<chrono>} & \texttt{steady\_clock::now()} lấy hai mốc \texttt{s} và \texttt{e}. \texttt{duration\_cast} đổi hiệu $e-s$ sang mili giây, \texttt{ms.count()} trả về số mili giây để in. \\ \hline
+\texttt{"SAC.hpp"} & Tệp khai báo hằng số và kiểu dữ liệu dùng chung của RailNexus, gồm \texttt{TOTAL\_STATION = 20}, \texttt{Trip} và \texttt{edge}. \\ \hline
+\texttt{"Vector.hpp"} & Cài đặt mảng động \texttt{Vector<T>}. \texttt{size()} trả về số phần tử, \texttt{[]} truy cập theo chỉ số, \texttt{clear()} xóa dữ liệu cũ và \texttt{push\_back()} thêm phần tử cuối. \\ \hline
+\end{tabularx}\end{center}
+
+\subsection*{Cấu trúc \texttt{edge}}
+Mỗi ga là một đỉnh. Mỗi chuyến tàu đi từ ga $u$ đến ga $v$ là một cung có hướng. Hàm \texttt{data::load\_graph()} đọc bản ghi \texttt{Trip} từ \texttt{Trip.txt}, chuyển các trường dạng chuỗi sang số bằng \texttt{std::stoull} và lưu cung vào \texttt{graph[u]}.
+\begin{lstlisting}
+typedef struct {
+    size_t to;
+    size_t time;
+    size_t price;
+    size_t trip_id;
+} edge;
+\end{lstlisting}
+Kiểu \texttt{size\_t} biểu diễn số nguyên không âm. Giả sử \texttt{graph[2][0]} chứa \texttt{edge\{1, 90, 100, 4\}}. Chỉ số 2 cho biết ga đi, còn 0 là vị trí đầu tiên trong danh sách chuyến xuất phát từ ga 2.
+\begin{center}\renewcommand{\arraystretch}{1.25}\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{4.8cm}|>{\raggedright\arraybackslash}X|}\hline\textbf{Trường} & \textbf{Giá trị trong ví dụ} \\ \hline
+\texttt{size\_t to} & \texttt{to = 1} cho biết chuyến đi từ ga 2 đến ga 1. \\ \hline
+\texttt{size\_t time} & \texttt{time = 90} nghĩa là thời gian di chuyển bằng 90 phút. \\ \hline
+\texttt{size\_t price} & \texttt{price = 100} tương ứng giá vé 100.000 đồng. \\ \hline
+\texttt{size\_t trip\_id} & \texttt{trip\_id = 4} là mã chuyến để tra cứu thông tin ghế khi người dùng chọn hành trình. \\ \hline
+\end{tabularx}\end{center}
+
+\texttt{Dijkstra.hpp} dùng \texttt{std::chrono} qua tệp được nạp trước trong \texttt{Router.hpp}. Khi dùng riêng, cần nạp \texttt{<chrono>} trước \texttt{Dijkstra.hpp}.
+\newpage
+\subsection*{Tham số và biến làm việc}
+Trong bảng, $C$ viết tắt cho \texttt{TOTAL\_STATION}. Các mảng có $C=20$ phần tử, đánh số từ 0 đến 19 theo mã ga.
+\begin{center}\renewcommand{\arraystretch}{1.25}\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{6.1cm}|>{\raggedright\arraybackslash}X|}\hline\textbf{Khai báo} & \textbf{Ý nghĩa và cách sử dụng} \\ \hline
+\texttt{const std::string cmd} & Từ khóa do \texttt{router::cli\_from\_to()} chuyển vào sau khi đọc ga đi và ga đến. \\ \hline
+\texttt{size\_t start, end} & Mã ga xuất phát và ga đích. Với lệnh \texttt{from 0 to 4}, hai giá trị lần lượt là 0 và 4. \\ \hline
+\texttt{Vector<Vector<edge>>\& graph} & \texttt{graph[u][i]} là chuyến thứ $i$ tính từ 0 tại ga $u$. \texttt{graph.size()} cho biết số danh sách kề. \\ \hline
+\texttt{Vector<Vector<edge>>\& Bucket} & \texttt{Bucket[k][j]} là cung ở vị trí $j$ trong hành trình $k$. Dấu \texttt{\&} cho phép các hàm dùng chung đối tượng gốc. \\ \hline
+\texttt{bool by\_price} & Giá trị \texttt{true} chọn giá vé, \texttt{false} chọn thời gian. \\ \hline
+\texttt{size\_t dist[C]} & Chi phí nhỏ nhất đã biết. \texttt{dist[12] = 300} ở chế độ \texttt{price} nghĩa là đã tìm được đường tới ga 12 với giá 300.000 đồng nếu \texttt{reached[12]} đúng. \\ \hline
+\texttt{bool reached[C]} & \texttt{reached[12] = true} nghĩa là đã tìm thấy ít nhất một đường tới ga 12. Chi phí vẫn có thể giảm. \\ \hline
+\texttt{bool visited[C]} & \texttt{visited[12] = true} nghĩa là đã chốt chi phí tối ưu tới ga 12. Cờ này giữ nguyên đến hết lượt tìm. \\ \hline
+\texttt{size\_t parent[C]} & \texttt{parent[1] = 2} nghĩa là ga ngay trước ga 1 trên đường tốt nhất hiện biết là ga 2. \\ \hline
+\texttt{edge parent\_edge[C]} & \texttt{parent\_edge[1]} lưu toàn bộ chuyến $2\to1$, kể cả mã chuyến. Hai chuyến cùng cặp ga vẫn có thể khác giá. \\ \hline
+\texttt{size\_t n, step, i} & Số ga, chỉ số lượt chọn ga và chỉ số dùng khi quét ga hoặc duyệt cung. \\ \hline
+\texttt{edge E}, \texttt{size\_t u, v} & \texttt{E = graph[u][i]} là chuyến đang xét từ ga $u$ đến ga $v$ với \texttt{v = E.to}. \\ \hline
+\texttt{size\_t weight, cost} & \texttt{weight} là trọng số một cung. \texttt{cost} là tổng chi phí từ nguồn đến $v$ nếu đi qua $u$. \\ \hline
+\texttt{Vector<edge> path} & Lưu các cung theo thứ tự truy ngược từ đích, sau đó đảo lại trước khi đưa vào \texttt{Bucket}. \\ \hline
+\texttt{size\_t cur, l, r}, \texttt{edge tmp} & \texttt{cur} là ga đang truy vết. Hai vị trí $l$ và $r-1$ đổi chỗ qua biến tạm \texttt{tmp}. \\ \hline
+\end{tabularx}\end{center}
+
+\texttt{Dijkstra()} và \texttt{dijkstra\_path()} đều trả về \texttt{void} và ghi kết quả qua tham chiếu \texttt{Bucket}. Từ khóa \texttt{inline} cho phép đặt định nghĩa hàm trong tệp tiêu đề được dùng ở nhiều đơn vị biên dịch.
+\newpage
+\subsection*{Thuật toán cốt lõi}
+\begin{enumerate}
+\item \texttt{Dijkstra()} bỏ qua lệnh khác \texttt{price} và \texttt{time}. Hàm lấy mốc \texttt{s} rồi gọi \texttt{dijkstra\_path()} với \texttt{by\_price} bằng kết quả so sánh \texttt{cmd == "price"}.
+\item \texttt{dijkstra\_path()} xóa \texttt{Bucket}. Nếu $n>C$ hoặc một trong hai mã ga nằm ngoài $[0,n-1]$, hàm trả về ngay. Các mảng được khởi tạo bằng \texttt{\{\}}. Chỉ ga nguồn có \texttt{reached} đúng và khoảng cách bằng 0.
+\item Mỗi lượt bắt đầu với \texttt{u = n}, tức chưa có ga được chọn. Quét từ 0 đến $n-1$ để tìm ga đã tiếp cận, chưa chốt và có \texttt{dist} nhỏ nhất. Nếu $u=n$ sau vòng quét, không còn ga để xét. Nếu chọn được $u$, đặt \texttt{visited[u] = true} và dừng nếu $u$ là đích.
+\item Với mỗi cung đi từ $u$, bỏ qua ga đến ngoài phạm vi hoặc đã chốt. Chọn trọng số theo lệnh rồi thử cải thiện chi phí tới $v$.
+\end{enumerate}
+\begin{lstlisting}
+for (size_t i = 0; i < graph[u].size(); i++) {
+    edge E = graph[u][i];
+    size_t v = E.to;
+    if (v >= n || visited[v]) continue;
+    size_t weight = by_price ? E.price : E.time;
+    size_t cost = dist[u] + weight;
+    if (!reached[v] || cost < dist[v]) {
+        reached[v] = true;
+        dist[v] = cost;
+        parent[v] = u;
+        parent_edge[v] = E;
+    }
+}
+\end{lstlisting}
+
+
+Nếu $v$ chưa được tiếp cận hoặc chi phí mới nhỏ hơn \texttt{dist[v]}, hàm cập nhật đồng thời cờ tiếp cận, chi phí, ga trước và chuyến tương ứng. Khi hai chi phí bằng nhau, hàm giữ tiền nhiệm cũ. Vì trọng số không âm, ga có chi phí nhỏ nhất khi được chọn đã đạt chi phí tối ưu.
+
+\subsection*{Truy vết và xuất kết quả}
+Nếu \texttt{visited[end]} sai, hàm trả về với \texttt{Bucket} rỗng. Hàm giao diện in \texttt{No route found} rồi kết thúc trước khi in thời gian.
+
+Nếu đã chốt đích, bắt đầu với \texttt{cur = end}. Mỗi vòng thêm \texttt{parent\_edge[cur]} vào \texttt{path} rồi chuyển đến \texttt{parent[cur]} cho tới khi gặp nguồn. Vòng đảo bắt đầu tại $l=0$, $r=\texttt{path.size()}$. Khi $l+1<r$, đổi hai cung ở $l$ và $r-1$, tăng $l$ và giảm $r$.
+
+Lệnh \texttt{Bucket.push\_back(path)} lưu hành trình ở vị trí 0. Hàm in \texttt{0>}, ga đầu và từng ga đến, sau đó lấy mốc \texttt{e}. Thời gian in ra bao gồm cả bước xuất hành trình.
+\newpage
+\subsection*{Ví dụ minh họa}
+
+Mỗi nhãn ghi giá vé (nghìn đồng) và thời gian (phút). Mã chuyến từ 0 đến 6 lần lượt ứng với $0\to1$, $0\to2$, $1\to3$, $1\to4$, $2\to1$, $2\to3$, $3\to4$. Ký hiệu $d_i$ là chi phí đến ga $i$, $p_i$ là ga tiền nhiệm.
+
 \begin{center}
-\begin{tabular}{r|r|r}
-$n$ & $n+m$ & $n^2+m$ \\\hline
-1.000 & 5.000 & 1.004.000 \\
-10.000 & 50.000 & 100.040.000 \\
-100.000 & 500.000 & 10.000.400.000 \\
-1.000.000 & 5.000.000 & 1.000.004.000.000 \\
-\end{tabular}
+\begin{tikzpicture}[x=3.2cm,y=1.25cm,station/.style={circle,draw,minimum size=8mm,inner sep=0pt},>=stealth,lab/.style={font=\footnotesize,fill=white,inner sep=1.7pt}]
+\node[station] (a) at (0,0) {0};
+\node[station] (b) at (1,1) {1};
+\node[station] (c) at (1,-1) {2};
+\node[station] (d) at (2,0) {3};
+\node[station] (e) at (3,0) {4};
+\draw[->,thick] (a)--node[lab,above left] {400; 120} (b);
+\draw[->,thick] (a)--node[lab,below left] {200; 180} (c);
+\draw[->,thick] (b)--node[lab,above right] {200; 150} (d);
+\draw[->,thick] (b) to[bend left=26] node[lab,above] {900; 60} (e);
+\draw[->,thick] (c)--node[lab,left] {100; 90} (b);
+\draw[->,thick] (c)--node[lab,below right] {500; 100} (d);
+\draw[->,thick] (d)--node[lab,above] {100; 90} (e);
+\end{tikzpicture}
 \end{center}
-Dijkstra tương ứng cột $n^2+m$. Khi $n$ tăng 10 lần, thành phần $n^2$ tăng 100 lần. Với 20 ga, chỉ có tối đa 400 lượt kiểm tra đỉnh để chọn ga tiếp theo, nên cách làm bằng mảng phù hợp với quy mô hiện tại. Với đồ thị lớn hơn, có thể cân nhắc cấu trúc dữ liệu tối ưu hơn nếu yêu cầu dự án thay đổi.
+
+\textbf{Lệnh \texttt{from 0 to 4 price}:} Bảng cập nhật khoảng cách; $\infty$ biểu thị ga chưa được tiếp cận.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|c|c|r|r|r|r|r|X|}
+\hline
+\textbf{Bước} & $u$ & $d_0$ & $d_1$ & $d_2$ & $d_3$ & $d_4$ & \textbf{Cập nhật tiền nhiệm} \\ \hline
+0 & -- & 0 & $\infty$ & $\infty$ & $\infty$ & $\infty$ & Khởi tạo \\
+1 & 0 & 0 & 400 & 200 & $\infty$ & $\infty$ & $p_1=0, p_2=0$ \\
+2 & 2 & 0 & 300 & 200 & 700 & $\infty$ & $p_1=2, p_3=2$ \\
+3 & 1 & 0 & 300 & 200 & 500 & 1200 & $p_3=1, p_4=1$ \\
+4 & 3 & 0 & 300 & 200 & 500 & 600 & $p_4=3$ \\
+5 & 4 & 0 & 300 & 200 & 500 & 600 & Đến đích \\ \hline
+\end{tabularx}
+\end{center}
+
+
+Ở bước 2, đi qua ga 2 làm giá tới ga 1 giảm từ 400 xuống $200+100=300$. Bước 3 giảm giá tới ga 3 từ 700 xuống $300+200=500$ và tìm được đường tới ga 4 với giá $300+900=1200$. Bước 4 thay giá này bằng $500+100=600$.
+
+Truy ngược theo \texttt{parent} được $4\gets3\gets1\gets2\gets0$. Các mã chuyến trong \texttt{path} lần lượt là $[6,2,4,1]$. Sau khi đảo, \texttt{Bucket[0]} chứa $[1,4,2,6]$, ứng với $0\to2\to1\to3\to4$ và tổng giá \textbf{600.000 đồng}.
+
+\subsection*{Lệnh \texttt{from 0 to 4 time}}
+\begin{center}\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{|c|c|r|r|r|r|r|X|}\hline
+\textbf{Bước}&$u$&$d_0$&$d_1$&$d_2$&$d_3$&$d_4$&\textbf{Cập nhật theo phút}\\\hline
+0&--&0&$\infty$&$\infty$&$\infty$&$\infty$&Chỉ ga 0 được tiếp cận.\\
+1&0&0&120&180&$\infty$&$\infty$&$p_1=p_2=0$.\\
+2&1&0&120&180&270&180&$120+150=270$, $120+60=180$.\\
+3&2&0&120&180&270&180&Ga 1 đã chốt. $180+100>270$.\\
+4&4&0&120&180&270&180&Chốt đích và dừng.\\\hline
+\end{tabularx}\end{center}
+Ga 2 và ga 4 cùng có chi phí 180. Vòng quét gặp ga 2 trước và chỉ đổi lựa chọn khi chi phí nhỏ hơn. Truy vết $4\gets1\gets0$ cho tuyến $0\to1\to4$, tổng thời gian \textbf{180 phút}.
+\newpage
+\section{Phân tích độ phức tạp}
+
+\subsection{Quy ước ký hiệu}
+
+\begin{itemize}
+    \item $n$: số ga; $m$: số cung của đồ thị.
+    \item $C$: dung lượng các mảng làm việc (hiện tại $C=20$).
+\end{itemize}
+
+\subsection{Độ phức tạp thời gian}
+
+Mỗi lượt chọn ga phải quét $n$ phần tử, thực hiện tối đa $n$ lượt. Mỗi cung ra được xét tối đa một lần khi ga nguồn được chốt. Bảng tổng hợp:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.6cm}|c|X|}
+\hline
+\textbf{Thao tác} & \textbf{Xấu nhất} & \textbf{Ghi chú kỹ thuật} \\ \hline
+Khởi tạo các mảng & $O(C)$ & Khởi tạo năm mảng làm việc. \\ \hline
+Chọn ga tối ưu & $O(n^2)$ & Tối đa $n$ lượt quét $n$ ga. \\ \hline
+Nới lỏng cạnh & $O(m)$ & Xét các cung của mỗi ga đã chốt. \\ \hline
+Truy vết, đảo và lưu & $O(n)$ & Hành trình có tối đa $n-1$ cung. \\ \hline
+\end{tabularx}
+\end{center}
+
+Với $C=\Theta(n)$ khi mở rộng hệ thống, không tính giải phóng kết quả cũ, tổng chi phí trong trường hợp xấu nhất là:
+\[
+ \boxed{T(n,m)=O(n^2+m).}
+\]
+
+\subsection{Độ phức tạp không gian}
+
+Năm mảng làm việc có dung lượng $C$, hành trình tạm và kết quả chứa tối đa $n-1$ cung. Bộ nhớ phụ là $O(C+n)=O(n)$ khi $C=\Theta(n)$, chưa tính đồ thị.
+
+\section{Mã nguồn}\lstset{basicstyle=\footnotesize\ttfamily}
+
+\begin{lstlisting}
+#pragma once
+
+#include <iostream>
+#include <string>
+#include "SAC.hpp"
+#include "Vector.hpp"
+
+// Find and store one optimal route in Bucket.
+inline void dijkstra_path(bool by_price, size_t start, size_t end,
+                          Vector<Vector<edge>>& Bucket,
+                          Vector<Vector<edge>>& graph) {
+    Bucket.clear();
+    size_t n = graph.size();
+    if (n > TOTAL_STATION || start >= n || end >= n) return;
+
+    size_t dist[TOTAL_STATION] = {};
+    size_t parent[TOTAL_STATION] = {};
+    edge parent_edge[TOTAL_STATION] = {};
+    bool reached[TOTAL_STATION] = {};
+    bool visited[TOTAL_STATION] = {};
+    reached[start] = true;
+
+    for (size_t step = 0; step < n; step++) {
+        // Find the closest unvisited station.
+        size_t u = n;
+        for (size_t i = 0; i < n; i++) {
+            if (!visited[i] && reached[i]) {
+                if (u == n || dist[i] < dist[u]) u = i;
+            }
+        }
+        if (u == n) break;
+        visited[u] = true;
+        if (u == end) break;
+
+        // Relax outgoing edges.
+        for (size_t i = 0; i < graph[u].size(); i++) {
+            edge E = graph[u][i];
+            size_t v = E.to;
+            if (v >= n || visited[v]) continue;
+            size_t weight = by_price ? E.price : E.time;
+            size_t cost = dist[u] + weight;
+            if (!reached[v] || cost < dist[v]) {
+                reached[v] = true;
+                dist[v] = cost;
+                parent[v] = u;
+                parent_edge[v] = E;
+            }
+        }
+    }
+    if (!visited[end]) return;
+
+    // Follow predecessors backwards, then reverse the route.
+    Vector<edge> path;
+    for (size_t cur = end; cur != start; cur = parent[cur]) {
+        path.push_back(parent_edge[cur]);
+    }
+    for (size_t l = 0, r = path.size(); l + 1 < r; l++, r--) {
+        edge tmp = path[l];
+        path[l] = path[r - 1];
+        path[r - 1] = tmp;
+    }
+    Bucket.push_back(path);
+}
+
+// Handle the command and print the route, like BFS/DFS.
+inline void Dijkstra(const std::string cmd, size_t start, size_t end,
+                     Vector<Vector<edge>>& Bucket,
+                     Vector<Vector<edge>>& graph) {
+    if (cmd != "price" && cmd != "time") return;
+
+    auto s = std::chrono::steady_clock::now();
+
+    dijkstra_path(cmd == "price", start, end, Bucket, graph);
+    if (Bucket.size() == 0) {
+        std::cout << "No route found\n";
+        return;
+    }
+    std::cout << "0> " << start;
+    for (size_t i = 0; i < Bucket[0].size(); i++) {
+        std::cout << " -> " << Bucket[0][i].to;
+    }
+    std::cout << '\n';
+
+    auto e = std::chrono::steady_clock::now();
+    auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(e - s);
+    std::cout << "Dijkstra: " << ms.count() << " ms\n"; 
+}
+
+\end{lstlisting}
+\end{document}
