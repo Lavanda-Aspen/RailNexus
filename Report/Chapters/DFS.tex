@@ -1,17 +1,276 @@
-\chapter{Thuật toán DFS}
-\section{Lý do chọn thuật toán}
-Trong RailNexus, DFS (Depth-First Search) được dùng để liệt kê các hành trình giữa hai ga theo giới hạn số chặng. Mỗi ga là một đỉnh, mỗi chuyến đi là một cung có hướng. DFS đi sâu theo một nhánh, lưu hành trình hiện tại rồi quay lui để thử các nhánh khác. Khi liệt kê đường đi đơn, cần đánh dấu ga trên đường đi hiện tại và bỏ đánh dấu khi quay lui để tránh chu trình mà không bỏ sót các hành trình khác. Trong mã hiện tại, điều kiện dừng được kiểm tra trước khi xét ga đích, nên tham số giới hạn là cận trên nghiêm ngặt của số chặng; ga xuất phát cũng chưa được đánh dấu ban đầu. DFS không đảm bảo hành trình đầu tiên có giá thấp nhất hoặc ít chặng nhất.
-\section{Phân tích độ phức tạp}
-Đối với DFS duyệt đồ thị thông thường bằng danh sách kề, mỗi đỉnh và cung được xét tối đa một lần, nên thời gian là $O(n+m)$, bộ nhớ phụ $O(n)$. Tuy nhiên, bài toán liệt kê đường đi của RailNexus khác với duyệt thông thường: một ga có thể xuất hiện trong nhiều hành trình khác nhau. Với tối đa $L$ chặng và tối đa $b$ cung ra tại mỗi ga, số trạng thái tìm kiếm bị chặn bởi $1+b+\cdots+b^L$. Nếu sao chép từng đường đi khi xuất kết quả, chi phí còn phụ thuộc tổng độ dài các đường đi được xuất. Với quay lui và đánh dấu theo đường hiện tại, bộ nhớ phụ là $O(n+L)$, chưa tính kết quả lưu trữ. Không giới hạn độ dài, số đường đi đơn có thể tăng tới cấp giai thừa trên đồ thị đầy đủ.
-\section{So sánh số phép tính}
-Giả sử có $n$ ga, $m=4n$ cung. Bảng dưới đây dùng các chỉ số lý thuyết $n+m$ và $n^2+m$, không phải số lệnh CPU đo được. Với Dijkstra, $n^2$ là cận số lượt kiểm tra đỉnh trong hai vòng lặp, còn $m$ là cận số lượt xét cung. Bảng giả định tăng kích thước mảng theo $n$; chương trình hiện tại chỉ hỗ trợ 20 ga.
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Noto Sans}
+\setmonofont{Noto Sans Mono}
+
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{tikz}
+\setlist[itemize]{label=-}
+
+\definecolor{codebg}{HTML}{FFFFFF}
+\definecolor{codeborder}{HTML}{CCCCCC}
+\definecolor{codekeyword}{HTML}{0033B3}
+\definecolor{codetype}{HTML}{00627A}
+\definecolor{codestring}{HTML}{067D17}
+\definecolor{codecomment}{HTML}{8C8C8C}
+\definecolor{codenumber}{HTML}{666666}
+
+\lstset{
+    language=C++,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeborder},
+    framerule=0.6pt,
+    xleftmargin=2em,
+    framexleftmargin=1.8em,
+    numbers=left,
+    numberstyle=\footnotesize\ttfamily\color{codenumber},
+    numbersep=8pt,
+    basicstyle=\small\ttfamily\color{black},
+    keywordstyle=\color{codekeyword}\bfseries,
+    morekeywords={size_t, nullptr},
+    stringstyle=\color{codestring},
+    commentstyle=\color{codecomment},
+    tabsize=4,
+    showstringspaces=false,
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true,
+    aboveskip=10pt,
+    belowskip=10pt
+}
+
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue
+}
+
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\setlength{\emergencystretch}{2em}\setlist[enumerate]{itemsep=3pt}\begin{document}
+\section{Tổng quan}
+
+\textbf{Mục đích xây dựng thư viện \texttt{DFS.hpp}:} Nhằm liệt kê các hành trình từ ga xuất phát đến ga đích trong RailNexus theo giới hạn số chặng, sử dụng thuật toán tìm kiếm theo chiều sâu (Depth-First Search) kết hợp quay lui.
+
+\section{Cấu trúc và thuật toán}
+
+\subsection*{Tệp khai báo và thư viện}
+Chỉ thị \texttt{\#pragma once} giúp trình biên dịch xử lý một tệp tiêu đề một lần trong mỗi đơn vị biên dịch. Các chỉ thị \texttt{\#include} cung cấp những khai báo sau.
+\begin{center}\renewcommand{\arraystretch}{1.25}\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{4.8cm}|>{\raggedright\arraybackslash}X|}\hline\textbf{Tệp} & \textbf{Vai trò} \\ \hline
+\texttt{<iostream>} và \texttt{<string>} & \texttt{std::cin} đọc dữ liệu, \texttt{std::cout} in kết quả. \texttt{std::string} lưu từ khóa tìm kiếm trong \texttt{cmd}. \\ \hline
+\texttt{<chrono>} & \texttt{steady\_clock::now()} lấy hai mốc \texttt{s} và \texttt{e}. \texttt{duration\_cast} đổi hiệu $e-s$ sang mili giây, \texttt{ms.count()} trả về số mili giây để in. \\ \hline
+\texttt{"SAC.hpp"} & Tệp khai báo hằng số và kiểu dữ liệu dùng chung của RailNexus, gồm \texttt{TOTAL\_STATION = 20}, \texttt{Trip} và \texttt{edge}. \\ \hline
+\texttt{"Vector.hpp"} & Cài đặt mảng động \texttt{Vector<T>}. \texttt{size()} trả về số phần tử, \texttt{[]} truy cập theo chỉ số, \texttt{clear()} xóa dữ liệu cũ và \texttt{push\_back()} thêm phần tử cuối. \\ \hline
+\end{tabularx}\end{center}
+
+\subsection*{Cấu trúc \texttt{edge}}
+Mỗi ga là một đỉnh. Mỗi chuyến tàu đi từ ga $u$ đến ga $v$ là một cung có hướng. Hàm \texttt{data::load\_graph()} đọc bản ghi \texttt{Trip} từ \texttt{Trip.txt}, chuyển các trường dạng chuỗi sang số bằng \texttt{std::stoull} và lưu cung vào \texttt{graph[u]}.
+\begin{lstlisting}
+typedef struct {
+    size_t to;
+    size_t time;
+    size_t price;
+    size_t trip_id;
+} edge;
+\end{lstlisting}
+Kiểu \texttt{size\_t} biểu diễn số nguyên không âm. Giả sử \texttt{graph[2][0]} chứa \texttt{edge\{1, 90, 100, 4\}}. Chỉ số 2 cho biết ga đi, còn 0 là vị trí đầu tiên trong danh sách chuyến xuất phát từ ga 2.
+\begin{center}\renewcommand{\arraystretch}{1.25}\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{4.8cm}|>{\raggedright\arraybackslash}X|}\hline\textbf{Trường} & \textbf{Giá trị trong ví dụ} \\ \hline
+\texttt{size\_t to} & \texttt{to = 1} cho biết chuyến đi từ ga 2 đến ga 1. \\ \hline
+\texttt{size\_t time} & \texttt{time = 90} nghĩa là thời gian di chuyển bằng 90 phút. \\ \hline
+\texttt{size\_t price} & \texttt{price = 100} tương ứng giá vé 100.000 đồng. \\ \hline
+\texttt{size\_t trip\_id} & \texttt{trip\_id = 4} là mã chuyến để tra cứu thông tin ghế khi người dùng chọn hành trình. \\ \hline
+\end{tabularx}\end{center}
+
+\newpage
+\subsection*{Tham số và biến làm việc}
+\begin{center}\renewcommand{\arraystretch}{1.25}\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{6.1cm}|>{\raggedright\arraybackslash}X|}\hline\textbf{Khai báo} & \textbf{Ý nghĩa và cách sử dụng} \\ \hline
+\texttt{const std::string cmd} & Từ khóa do \texttt{router::cli\_from\_to()} chuyển vào sau khi đọc ga đi và ga đến. \\ \hline
+\texttt{size\_t start, end} & Mã ga xuất phát và ga đích. Với lệnh \texttt{from 0 to 4}, hai giá trị lần lượt là 0 và 4. \\ \hline
+\texttt{Vector<Vector<edge>>\& graph} & \texttt{graph[u][i]} là chuyến thứ $i$ tính từ 0 tại ga $u$. \texttt{graph.size()} cho biết số danh sách kề. \\ \hline
+\texttt{Vector<Vector<edge>>\& Bucket} & \texttt{Bucket[k][j]} là cung ở vị trí $j$ trong hành trình $k$. Dấu \texttt{\&} cho phép các hàm dùng chung đối tượng gốc. \\ \hline
+\texttt{size\_t max} & Cận trên của số chặng. Với \texttt{max = 4}, chỉ lưu hành trình có ít hơn 4 chặng. \\ \hline
+\texttt{Vector<edge>\& temp} & Các cung trên nhánh hiện tại. Sau khi đi $0\to1\to3$, \texttt{temp.size()} bằng 2. \\ \hline
+\texttt{bool visited[graph.size()]} & Mỗi ga có một cờ, ban đầu đều bằng \texttt{false}. Trên đồ thị 20 ga, \texttt{visited[12] = true} nghĩa là nhánh hiện tại đã đi tới ga 12. Khi quay lui khỏi ga 12, cờ trở về \texttt{false}. \\ \hline
+\texttt{bool* visited} & Con trỏ tới mảng cờ được truyền cho các lời gọi đệ quy. Mọi lời gọi cùng đọc và sửa mảng này. \\ \hline
+\texttt{size\_t i, j, to} & Khi duyệt, $i$ là chỉ số cung và \texttt{to} là ga kế tiếp. Khi in, $i$ là chỉ số hành trình và $j$ là chỉ số cung. \\ \hline
+\end{tabularx}\end{center}
+
+\subsection*{Trình tự thực hiện}
+\begin{enumerate}
+\item \texttt{DFS()} trả về ngay nếu \texttt{cmd} khác \texttt{"DFS"}. Nếu đúng, hàm lấy mốc \texttt{s}, đọc \texttt{max} bằng \texttt{std::cin}, xóa \texttt{Bucket} và tạo \texttt{temp} rỗng cùng mảng \texttt{visited}.
+\item \texttt{DFS\_recursion()} nhận \texttt{start} là ga hiện tại. Nếu \texttt{temp.size()} đã đạt giới hạn, hàm trả về ngay. Nếu chưa đạt giới hạn và \texttt{start == end}, hàm sao chép \texttt{temp} vào \texttt{Bucket} rồi dừng nhánh.
+\item Với mỗi chuyến trong \texttt{graph[start]}, lệnh \texttt{continue} bỏ qua ga đã đánh dấu. Nếu ga còn lại có thể đi tới, hàm đánh dấu ga, thêm chuyến và gọi đệ quy với \texttt{start} mới bằng \texttt{to}.
+\item Khi lời gọi con kết thúc, \texttt{pop\_back()} loại cung cuối và \texttt{visited[to] = false} khôi phục trạng thái trước khi thử cung kế tiếp. Bản sao đã lưu trong \texttt{Bucket} vẫn được giữ nguyên.
+\item \texttt{print\_DFS()} in chỉ số hành trình, ga đầu và trường \texttt{to} của từng cung. Nếu \texttt{Bucket} rỗng, vòng lặp không in tuyến nào. Mốc \texttt{e} được lấy sau khi in nên thời gian đo gồm cả lúc nhập \texttt{max} và xuất kết quả.
+\end{enumerate}
+Các hàm đều trả về \texttt{void}. Kết quả được chuyển cho lệnh \texttt{pick} qua \texttt{Bucket}. Ga xuất phát chưa được đánh dấu ở lời gọi đầu, do đó một nhánh có thể quay lại ga này một lần.
+\newpage
+\subsection*{Thuật toán cốt lõi}
+
+\textbf{Tìm kiếm theo chiều sâu (\texttt{DFS\_recursion()})}
+
+\begin{lstlisting}
+if (temp.size() >= max) return;
+if (start == end) {
+    Bucket.push_back(temp);
+    return;
+}
+
+for (size_t i = 0; i < graph[start].size(); i++) {
+    size_t to = graph[start][i].to;
+    if (visited[to]) continue;
+    visited[to] = true;
+    temp.push_back(graph[start][i]);
+    DFS_recursion(to, end, max, Bucket, graph, temp, visited);
+    temp.pop_back();
+    visited[to] = false;
+}
+\end{lstlisting}
+
+\subsection*{Ví dụ minh họa}
+
+Duyệt các ga kề theo mã tăng dần với lệnh \texttt{from 0 to 4 DFS 4}.
+
 \begin{center}
-\begin{tabular}{r|r|r}
-$n$ & $n+m$ & $n^2+m$ \\\hline
-1.000 & 5.000 & 1.004.000 \\
-10.000 & 50.000 & 100.040.000 \\
-100.000 & 500.000 & 10.000.400.000 \\
-1.000.000 & 5.000.000 & 1.000.004.000.000 \\
-\end{tabular}
+\begin{tikzpicture}[x=2.7cm,y=1.2cm,station/.style={circle,draw,minimum size=8mm,inner sep=0pt},>=stealth]
+\node[station] (a) at (0,0) {0};
+\node[station] (b) at (1,1) {1};
+\node[station] (c) at (1,-1) {2};
+\node[station] (d) at (2,0) {3};
+\node[station] (e) at (3,0) {4};
+\draw[->,thick] (a)--(b);
+\draw[->,thick] (a)--(c);
+\draw[->,thick] (b)--(d);
+\draw[->,thick] (b) to[bend left=20] (e);
+\draw[->,thick] (c)--(b);
+\draw[->,thick] (c)--(d);
+\draw[->,thick] (d)--(e);
+\end{tikzpicture}
+
+
 \end{center}
-Cột $n+m$ chỉ là DFS duyệt thông thường. Với DFS liệt kê, giả sử tối đa $b=4$ cung ra và độ sâu $L=5$, cây tìm kiếm có tối đa $1+4+\cdots+4^5=1365$ trạng thái cho mỗi giá trị $n$ trên, nếu giữ nguyên giới hạn. Khi $L=10$, cận tăng thành 1.398.101. Đây là cận trạng thái, chưa tính sao chép kết quả. Số ga và số cung trung bình không đủ để suy ra số hành trình thực tế.
+Trong ví dụ, danh sách kề của ga 0 là $[1,2]$, ga 1 là $[3,4]$, ga 2 là $[1,3]$ và ga 3 là $[4]$. Cột giữa biểu diễn \texttt{temp} bằng dãy ga, kể cả ga đầu. Cột cuối ghi thao tác sau khi đạt trạng thái đó.
+\begin{center}\small\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{|c|l|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Bước}&\textbf{Nhánh hiện tại}&\textbf{Thao tác}\\\hline
+1&$0$&Khởi tạo \texttt{temp} và \texttt{Bucket} rỗng. Chọn cung $0\to1$.\\\hline
+2&$0\to1$&Đánh dấu ga 1. Chọn ga 3 trước ga 4.\\\hline
+3&$0\to1\to3$&Đánh dấu ga 3 rồi đi tới ga 4.\\\hline
+4&$0\to1\to3\to4$&Có 3 chặng, $3<4$. Lưu vào \texttt{Bucket[0]}.\\\hline
+5&$0\to1$&Quay lui hai lần, bỏ đánh dấu 4 và 3. Ga 1 vẫn được đánh dấu. Thử cung $1\to4$.\\\hline
+6&$0\to1\to4$&Lưu 2 chặng vào \texttt{Bucket[1]}. Lùi về ga 0, bỏ đánh dấu 4 và 1.\\\hline
+7&$0\to2\to1$&Đi qua ga 2 rồi tới ga 1 vì cờ của ga 1 đã được xóa. Thử tiếp $1\to3\to4$.\\\hline
+8&$0\to2\to1\to3\to4$&Có 4 chặng. Điều kiện $4\ge4$ đúng trước khi xét đích, nên bỏ nhánh và quay về ga 1.\\\hline
+9&$0\to2\to1\to4$&Chọn cung $1\to4$. Lưu vào \texttt{Bucket[2]} rồi lùi về ga 2.\\\hline
+10&$0\to2\to3\to4$&Chọn cung $2\to3$ rồi $3\to4$. Lưu vào \texttt{Bucket[3]}. Quay lui về ga 0 và kết thúc.\\\hline
+\end{tabularx}\end{center}
+
+\newpage
+\textbf{Kết quả của \texttt{print\_DFS()}}
+\begin{lstlisting}[numbers=none,language={}]
+0> 0 -> 1 -> 3 -> 4
+1> 0 -> 1 -> 4
+2> 0 -> 2 -> 1 -> 4
+3> 0 -> 2 -> 3 -> 4
+\end{lstlisting}
+
+\section{Phân tích độ phức tạp}
+
+\subsection{Quy ước ký hiệu}
+\begin{itemize}
+    \item $n$: số ga; $m$: số cung của đồ thị.
+    \item $b$: số cung ra lớn nhất tại một ga; $D$: độ sâu tối đa của cây đệ quy, $D\le\min(\texttt{max},n)$.
+    \item $P$: số hành trình tìm được; $Q$: số lời gọi đệ quy.
+\end{itemize}
+
+\subsection{Độ phức tạp thời gian}
+
+Khác với DFS duyệt đồ thị thông thường ($O(n+m)$), DFS trong RailNexus bỏ đánh dấu khi quay lui nên có thể duyệt lại một ga trên nhiều hành trình khác nhau. Số trạng thái tìm kiếm bị chặn bởi:
+\[
+ Q\le\sum_{i=0}^{D}b^i=
+ \begin{cases}
+ \dfrac{b^{D+1}-1}{b-1}, & b>1,\\
+ D+1, & b=1,\\
+ 1,& b=0.
+ \end{cases}
+\]
+Mỗi lời gọi kiểm tra tối đa $b$ cung. Mỗi lần lưu hành trình có thể sao chép tới $D$ cung; tính cả việc mở rộng \texttt{Bucket}, cận tổng chi phí sao chép là $O(P(D+1))$. Do đó, không tính giải phóng kết quả cũ:
+\[
+ \boxed{T=O\bigl(n+(b+1)Q+P(D+1)\bigr).}
+\]
+
+\subsection{Độ phức tạp không gian}
+
+Mảng \texttt{visited} chiếm $O(n)$, ngăn xếp đệ quy và \texttt{temp} chiếm $O(D)$. Bộ nhớ phụ là $O(n+D)$, chưa tính đồ thị và kết quả. Lưu $P$ hành trình trong \texttt{Bucket} cần tối đa $O(P(D+1))$ bộ nhớ.
+
+\section{Mã nguồn}
+
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily\color{black}]
+#pragma once
+#include <iostream>
+#include <string>
+#include <chrono>
+#include "SAC.hpp"
+#include "Vector.hpp"
+
+void print_DFS(Vector<Vector<edge>>& Bucket, size_t start) {
+    for (size_t i = 0; i < Bucket.size(); i++) {
+        std::cout << i << "> " << start;
+        for (size_t j = 0; j < Bucket[i].size(); j++) {
+            std::cout << " -> " << Bucket[i][j].to;
+        }
+        std::cout << '\n';
+    }
+}
+
+void DFS_recursion(size_t start, size_t end, size_t max, Vector<Vector<edge>>& Bucket, Vector<Vector<edge>>& graph, Vector<edge>& temp, bool* visited) {
+    if (temp.size() >= max ) return;
+
+    if (start == end) {
+        Bucket.push_back(temp);
+        return;
+    }
+
+    for (size_t i = 0; i < graph[start].size(); i++) {
+        size_t to = graph[start][i].to;
+
+        if (visited[to]) continue;
+
+        visited[to] = true;
+        temp.push_back(graph[start][i]);
+        DFS_recursion(to, end, max, Bucket, graph, temp, visited);
+        temp.pop_back();
+        visited[to] = false;
+    }
+
+}
+
+void DFS(const std::string cmd, size_t start, size_t end, Vector<Vector<edge>>& Bucket, Vector<Vector<edge>>& graph) {
+    if (cmd != "DFS") return;
+
+    auto s = std::chrono::steady_clock::now();
+
+    size_t max ; std::cin >> max;
+
+    Bucket.clear();
+    Vector<edge> temp;
+    bool visited[graph.size()] = {};
+
+    DFS_recursion(start, end, max, Bucket, graph, temp, visited);
+
+    print_DFS(Bucket, start);
+    auto e = std::chrono::steady_clock::now();
+    auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(e - s);
+    std::cout << "DFS: " << ms.count() << " ms\n"; 
+}
+\end{lstlisting}
+\end{document}
