@@ -1,0 +1,23 @@
+\begin{tikzpicture}[hinh]
+\node[fterm] (s) at (0,0) {lệnh \texttt{pick n}};
+\node[fds, minimum width=3.6cm] (a) at (0,-1.5) {đẩy chặng kế tiếp\\[-1pt]vào \texttt{Stack\_trip}};
+\node[fmod, minimum width=5.2cm] (b) at (0,-3.0) {\texttt{print\_seat\_data()}\\[-1pt]{\scriptsize in sơ đồ ghế của chặng}};
+\node[fdec, minimum width=2.6cm, minimum height=1.1cm] (d1) at (0,-4.9) {lệnh?};
+\node[fmod, minimum width=5.2cm] (bk) at (0,-7.0) {\texttt{cli\_book()}\\[-1pt]{\scriptsize xem Hình~\ref{fig:flow-book}}};
+\node[fdec, minimum width=2.9cm, minimum height=1.1cm] (d2) at (0,-9.0) {còn chặng?};
+\node[fterm] (e1) at (0,-10.9) {xong hành trình};
+\node[fdec, minimum width=3.0cm, minimum height=1.2cm] (d3) at (5.0,-7.0) {ở chặng đầu?};
+\node[fterm] (e2) at (5.0,-9.2) {thoát \texttt{pick}};
+\node[fds, minimum width=3.4cm] (un) at (10.0,-7.0) {bỏ 2 chặng khỏi\\[-1pt]\texttt{Stack\_trip}; hủy vé\\[-1pt]ở đỉnh \texttt{Stack\_ticket};\\[-1pt]trả ghế};
+\draw[call] (s) -- (a); \draw[call] (a) -- (b); \draw[call] (b) -- (d1);
+\draw[call] (d1) -- node[right]{\scriptsize \texttt{book}} (bk);
+\draw[call] (bk) -- node[right]{\scriptsize thành công} (d2);
+\draw[call] (d2) -- node[right]{\scriptsize không} (e1);
+\draw[call] (d1.east) -| node[pos=0.2,above]{\scriptsize \texttt{undo}} (d3.north);
+\draw[call] (d3) -- node[right]{\scriptsize có} (e2);
+\draw[call] (d3) -- node[above]{\scriptsize không} (un);
+\draw[call] (un.north) |- (a.east);
+% hai nhánh quay lại đầu vòng lặp dùng chung một đường bên trái
+\draw[call] (d2.west) -| node[pos=0.2,above]{\scriptsize có} (-3.3,-1.5) -- (a.west);
+\draw (bk.west) -- node[above]{\scriptsize lỗi} (-3.3,-7.0);
+\end{tikzpicture}

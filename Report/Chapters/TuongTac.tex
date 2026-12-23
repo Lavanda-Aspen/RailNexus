@@ -1,0 +1,125 @@
+\chapter{Các module và sự tương tác}\label{ch:tuongtac}
+
+\section{Cách đọc các hình}
+Chương~\ref{ch:tongquan} đã nêu kiến trúc tổng thể, các Chương~\ref{ch:cautruc} và~\ref{ch:thuattoan} đã trình bày cấu trúc dữ liệu và thuật toán. Chương này chỉ mô tả vai trò của các hàm trong từng module và cách chúng phối hợp khi xử lý một lệnh. Các hình dùng bộ hình dạng và kiểu nét ở Hình~\ref{fig:chuthich}.
+
+\begin{figure}[H]
+  \centering
+  \input{Chapters/Hinh/chuthich}
+  \caption{Chú giải các hình dạng và kiểu mũi tên.}
+  \label{fig:chuthich}
+\end{figure}
+
+\section{Vòng lặp lệnh của \texttt{main()}}
+Khi khởi động, \texttt{main()} mở ba tệp dữ liệu, gọi bốn hàm nạp của module \texttt{data} rồi in số ga và số chuyến đã nạp. Sau đó chương trình vào vòng lặp đọc lệnh.
+
+
+
+Mỗi vòng lặp đọc một từ lệnh. Nếu là \texttt{book} hoặc \texttt{undo} thì chương trình báo rằng hai lệnh này chỉ dùng được trong \texttt{pick}; nếu không thuộc tập lệnh hợp lệ thì báo \texttt{Invalid command}; nếu là \texttt{exit} thì thoát. Với các lệnh còn lại, \texttt{main()} gọi lần lượt các hàm xử lý. Mỗi hàm tự kiểm tra từ lệnh và trả về ngay nếu đó không phải lệnh của nó. Cách này giúp \texttt{main()} gọn và việc thêm lệnh mới chỉ cần thêm một dòng gọi hàm, đổi lại mỗi vòng lặp gọi cả sáu hàm dù chỉ một hàm làm việc.
+
+Bảng~\ref{tab:lenh-trangthai} cho biết mỗi lệnh đọc và thay đổi những biến trạng thái nào (các biến được định nghĩa ở Bảng~\ref{tab:trangthai}).
+
+\begin{table}[H]
+\centering
+\caption{Mỗi lệnh đọc và ghi những biến trạng thái nào.}
+\label{tab:lenh-trangthai}
+\begin{tabularx}{\textwidth}{|l|L{4.6cm}|L{3.1cm}|Y|}
+\hline
+Lệnh & Hàm xử lý & Đọc & Ghi \\
+\hline
+\texttt{from} & \texttt{cli\_from\_to}, rồi \texttt{DFS}, \texttt{BFS}, \texttt{Dijkstra} & \texttt{graph} & \texttt{Bucket}, \texttt{start} \\
+\hline
+\texttt{sort} & \texttt{Sort} & \texttt{Bucket} & \texttt{Bucket} \\
+\hline
+\texttt{pick}, \texttt{book} & \texttt{cli\_pick}, \texttt{cli\_book}, \texttt{place\_ticket} & \texttt{Bucket}, \texttt{bucket\_rc} & \texttt{bucket\_seat}, \texttt{Bucket\_ticket}, \texttt{Stack\_ticket}, \texttt{Bucket\_customer} \\
+\hline
+\texttt{undo} & \texttt{cli\_pick} & \texttt{Stack\_ticket} & \texttt{bucket\_seat}, \texttt{Bucket\_ticket}, \texttt{Stack\_ticket} \\
+\hline
+\texttt{find} & \texttt{cli\_find} & \texttt{Bucket\_ticket}, \texttt{Trip.txt} & (không ghi) \\
+\hline
+\texttt{cancel} & \texttt{cli\_cancel}, \texttt{place\_ticket} & \texttt{Bucket\_ticket}, \texttt{bucket\_rc} & \texttt{Bucket\_ticket}, \texttt{bucket\_seat}, \texttt{Bucket\_customer}, \texttt{Stack\_ticket} \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Module \texttt{data}: nạp dữ liệu}
+Module \texttt{data} chuyển ba tệp nhị phân thành các cấu trúc trong bộ nhớ (Bảng~\ref{tab:data}). Mỗi hàm nạp đo và in thời gian chạy của chính nó.
+
+
+
+\begin{table}[H]
+\centering
+\caption{Các hàm của module \texttt{data}.}
+\label{tab:data}
+\begin{tabularx}{\textwidth}{|l|L{3cm}|L{3.6cm}|Y|}
+\hline
+Hàm & Đọc từ & Ghi vào & Việc làm \\
+\hline
+\texttt{load\_graph} & \texttt{Trip.txt} & \texttt{graph} & Mỗi bản ghi thành một cung trong danh sách kề của ga đi. \\
+\hline
+\texttt{load\_seat} & \texttt{Seat.txt} & \texttt{bucket\_seat}, \texttt{bucket\_rc} & Đọc từng khối: số hàng, số cột và trạng thái các ghế. \\
+\hline
+\texttt{load\_ticket} & \texttt{Ticket.txt} & \texttt{Bucket\_ticket} & Đưa từng vé vào bảng băm, khóa là mã vé. \\
+\hline
+\texttt{init\_Bucket\_customer} & \texttt{bucket\_rc} & \texttt{Bucket\_customer} & Tạo một hàng chờ ưu tiên cho mỗi ghế của mỗi chuyến. \\
+\hline
+\texttt{init\_data} & (sinh ngẫu nhiên) & ba tệp dữ liệu & Chạy riêng một lần để tạo dữ liệu; \texttt{main()} không gọi. \\
+\hline
+\end{tabularx}
+\end{table}
+\end{table}
+
+\section{Module \texttt{router}: tìm đường và sắp xếp}
+Hàm \texttt{router::cli\_from\_to()} đọc ga đi, ga đến và kiểu tìm, kiểm tra hợp lệ (mã ga trong khoảng, hai ga khác nhau, đúng từ khóa \texttt{to}), ghi nhớ ga xuất phát vào \texttt{start}, rồi gọi \texttt{DFS()}, \texttt{BFS()}, \texttt{Dijkstra()}. Hình~\ref{fig:flow-tim} thể hiện các lời gọi này; kết quả được ghi vào \texttt{Bucket}. Lệnh \texttt{sort} không đi qua \texttt{router}: \texttt{main()} gọi thẳng \texttt{Sort()}, hàm này đọc rồi ghi lại \texttt{Bucket} (Hình~\ref{fig:flow-sort}).
+
+\begin{figure}[H]
+  \centering
+  \input{Chapters/Hinh/tim_duong}
+  \caption{Các hàm tìm đường mà \texttt{router::cli\_from\_to()} gọi.}
+  \label{fig:flow-tim}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \input{Chapters/Hinh/sap_xep}
+  \caption{Chuỗi lời gọi của lệnh \texttt{sort}.}
+  \label{fig:flow-sort}
+\end{figure}
+
+\section{Module \texttt{SeatManager}: chọn hành trình và đặt ghế}
+Lệnh \texttt{pick n} chạy một vòng lặp qua từng chặng của hành trình \texttt{Bucket[n]} (Hình~\ref{fig:flow-pick}). Ở mỗi chặng, chương trình đẩy chặng vào \texttt{Stack\_trip}, in sơ đồ ghế bằng \texttt{print\_seat\_data()} rồi chờ lệnh \texttt{book} hoặc \texttt{undo}. Vòng lặp kết thúc khi \texttt{Stack\_trip} có đủ số chặng của hành trình.
+
+Hàm \texttt{cli\_book()} kiểm tra lần lượt bốn điều kiện (Hình~\ref{fig:flow-book}): số tiền không nhỏ hơn giá chặng; hàng và cột nằm trong sơ đồ; (sau khi nhập tên) ghế còn trống; nếu ghế đã có người thì hàng chờ của ghế chưa đầy. Có hai kiểu kết thúc:
+\begin{itemize}
+    \item \emph{Thành công}: ghế trống thì \texttt{place\_ticket()} tạo vé; ghế có người mà hàng chờ chưa đầy thì khách vào hàng chờ. Chặng được giữ lại trong \texttt{Stack\_trip}, vòng lặp sang chặng kế tiếp.
+    \item \emph{Lỗi}: chương trình báo lỗi và bỏ chặng khỏi \texttt{Stack\_trip}, nên vòng lặp đẩy lại đúng chặng đó để nhập lại.
+\end{itemize}
+Số tiền khách nhập chỉ dùng để kiểm tra đủ giá chặng và làm khóa ưu tiên trong hàng chờ; chương trình không trừ tiền.
+
+\begin{figure}[H]
+  \centering
+  \input{Chapters/Hinh/pick}
+  \caption{Luồng của lệnh \texttt{pick}: duyệt từng chặng, đặt ghế và hoàn tác.}
+  \label{fig:flow-pick}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \input{Chapters/Hinh/book}
+  \caption{Chuỗi kiểm tra của \texttt{cli\_book()}.}
+  \label{fig:flow-book}
+\end{figure}
+
+Lệnh \texttt{undo} hoàn tác chặng vừa chọn: chương trình bỏ hai chặng khỏi \texttt{Stack\_trip}, lấy mã vé ở đỉnh \texttt{Stack\_ticket}, xóa vé khỏi bảng băm, trả ghế rồi duyệt lại chặng trước. Nếu đang ở chặng đầu tiên, \texttt{undo} thoát khỏi lệnh \texttt{pick}.
+
+\section{Module \texttt{TicketManager}: vé và hủy vé}
+Hàm \texttt{place\_ticket()} là điểm chung của hai luồng đặt vé và hủy vé: nó dựng mã vé từ (chuyến, hàng, cột), đẩy mã vào \texttt{Stack\_ticket}, thêm vé vào \texttt{Bucket\_ticket} và đánh dấu ghế đã có người. Hàm \texttt{cli\_find()} kiểm tra định dạng mã (đủ $11$ ký tự, bắt đầu bằng \texttt{VE}, phần còn lại là chữ số), tra bảng băm rồi đọc \texttt{Trip.txt} để in thông tin chuyến.
+
+Hàm \texttt{cli\_cancel()} (Hình~\ref{fig:flow-huy}) tra vé, xóa khỏi bảng băm và trả ghế. Sau đó nó lấy người có số tiền cao nhất trong hàng chờ của ghế đó (\texttt{dequeue()}) và nếu có thì gọi \texttt{place\_ticket()} để cấp vé cho người này; vé mới mang đúng mã vé vừa bị hủy.
+
+\begin{figure}[H]
+  \centering
+  \input{Chapters/Hinh/huy}
+  \caption{Luồng của lệnh \texttt{cancel}: hủy vé và cấp ghế cho người đang chờ.}
+  \label{fig:flow-huy}
+\end{figure}

@@ -75,13 +75,15 @@ inline void Dijkstra(const std::string cmd, size_t start, size_t end,
         std::cout << "No route found\n";
         return;
     }
+
+    
+    auto e = std::chrono::steady_clock::now();
     std::cout << "0> " << start;
     for (size_t i = 0; i < Bucket[0].size(); i++) {
         std::cout << " -> " << Bucket[0][i].to;
     }
     std::cout << '\n';
 
-    auto e = std::chrono::steady_clock::now();
     auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(e - s);
     std::cout << "Dijkstra: " << ms.count() << " ms\n"; 
 }

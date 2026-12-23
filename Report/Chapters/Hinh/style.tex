@@ -1,0 +1,19 @@
+% Bộ kiểu hình vẽ TikZ: đen trắng, phân biệt bằng hình dạng và nét.
+% Chèn ở tỉ lệ 1:1 (không thu nhỏ): chữ trong hình luôn là cỡ \footnotesize (10 pt).
+\usetikzlibrary{shapes.geometric,arrows.meta,calc}
+\tikzset{
+  hinh/.style={font=\footnotesize, >={Stealth[length=2.2mm]}, line width=0.6pt},
+  fmain/.style={draw, double, double distance=1.1pt, rectangle, minimum height=8mm, align=center, inner sep=3pt, fill=white},
+  fmod/.style={draw, line width=1.4pt, rectangle, minimum height=8mm, align=center, inner sep=3pt, fill=white},
+  falg/.style={draw, rounded corners=6pt, rectangle, minimum height=8mm, align=center, inner sep=3pt, fill=white},
+  fds/.style={draw, rectangle, minimum height=8mm, align=center, inner ysep=3pt, inner xsep=5.5mm, fill=white,
+    path picture={
+      \draw ([xshift=2.5mm]path picture bounding box.south west) -- ([xshift=2.5mm]path picture bounding box.north west);
+      \draw ([xshift=-2.5mm]path picture bounding box.south east) -- ([xshift=-2.5mm]path picture bounding box.north east);}},
+  ffile/.style={cylinder, shape border rotate=90, aspect=0.22, draw, minimum height=11mm, align=center, inner sep=2pt, fill=white},
+  fdec/.style={diamond, aspect=2.5, draw, align=center, inner sep=0pt, fill=white},
+  fterm/.style={draw, rectangle, rounded corners=4mm, minimum height=8mm, align=center, inner sep=4pt, fill=white},
+  fnote/.style={draw, dotted, rectangle, align=center, inner sep=3pt, fill=white},
+  call/.style={->},
+  dep/.style={->, dashed},
+}

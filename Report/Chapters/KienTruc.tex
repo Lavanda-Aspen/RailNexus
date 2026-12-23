@@ -1,0 +1,41 @@
+\chapter{Kiến trúc hệ thống}
+
+\section{Tổng quan}
+RailNexus là chương trình dòng lệnh (CLI) tra cứu hành trình, đặt vé và hủy vé tàu. Toàn bộ cấu trúc dữ liệu và thuật toán được tự cài đặt, chỉ dùng các thư viện \texttt{iostream}, \texttt{string}, \texttt{fstream}. Mã nguồn chia thành bốn tầng: giao diện (\texttt{main.cpp}), nghiệp vụ (\texttt{Module/}), thư viện thuật toán và cấu trúc dữ liệu (\texttt{Lib/}), dữ liệu (\texttt{DataBase/}). Các tầng chỉ gọi xuống tầng dưới; \texttt{SAC.hpp} chứa các \texttt{struct} và hằng số dùng chung.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{uml_tong_quan.pdf}
+  \caption{Kiến trúc tổng quan. Mũi tên đứt nét thể hiện quan hệ phụ thuộc (gọi hoặc \texttt{\#include}).}
+  \label{fig:uml-tong-quan}
+\end{figure}
+
+\section{Các module nghiệp vụ}
+Ba module \texttt{SeatManager}, \texttt{TicketManager}, \texttt{data} cùng với \texttt{router} xử lý các lệnh của người dùng. Trạng thái của chương trình (đồ thị chuyến, sơ đồ ghế, bảng vé, hàng chờ, ngăn xếp hoàn tác) nằm trong \texttt{main.cpp} và được truyền vào các hàm theo tham chiếu.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{uml_module.pdf}
+  \caption{Các module nghiệp vụ và cấu trúc dữ liệu chúng sử dụng.}
+  \label{fig:uml-module}
+\end{figure}
+
+\section{Cấu trúc dữ liệu}
+Năm cấu trúc dữ liệu dạng \texttt{template} được cài đặt trong \texttt{Lib/}: \texttt{Vector}, \texttt{Stack}, \texttt{Queue}, \texttt{PriorityQueue}, \texttt{HashMap}. Chi tiết từng cấu trúc được trình bày ở các chương sau.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{uml_cau_truc_du_lieu.pdf}
+  \caption{Các cấu trúc dữ liệu tự cài đặt.}
+  \label{fig:uml-ds}
+\end{figure}
+
+\section{Thuật toán}
+Lệnh \texttt{from \ldots{} to \ldots{}} gọi BFS (ít chặng nhất), Dijkstra (giá hoặc thời gian nhỏ nhất) hoặc DFS (liệt kê hành trình theo số chặng tối đa). Lệnh \texttt{sort} sắp xếp các hành trình trong kết quả bằng merge sort.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{uml_thuat_toan.pdf}
+  \caption{Các thuật toán tìm đường và sắp xếp.}
+  \label{fig:uml-alg}
+\end{figure}

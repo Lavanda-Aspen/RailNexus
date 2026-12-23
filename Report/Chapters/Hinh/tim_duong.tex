@@ -1,0 +1,15 @@
+\begin{tikzpicture}[hinh]
+\node[fmod] (r) at (6.8,0) {\texttt{router::cli\_from\_to()}};
+\node[falg, minimum width=3.0cm] (bfs) at (1.5,-2.3) {\texttt{BFS()}\\[-1pt]{\scriptsize ít chặng nhất}};
+\node[falg, minimum width=3.0cm] (dfs) at (6.8,-2.3) {\texttt{DFS()}\\[-1pt]{\scriptsize dưới \texttt{max} chặng}};
+\node[falg, minimum width=3.2cm] (dij) at (12.2,-2.3) {\texttt{Dijkstra()}\\[-1pt]{\scriptsize giá hoặc thời gian}};
+\node[falg, minimum width=3.2cm] (rec) at (4.9,-4.7) {\texttt{DFS\_recursion()}\\[-1pt]{\scriptsize duyệt quay lui}};
+\node[falg, minimum width=2.8cm] (pr) at (8.8,-4.7) {\texttt{print\_DFS()}\\[-1pt]{\scriptsize in kết quả}};
+\node[falg, minimum width=3.2cm] (dp) at (12.2,-4.7) {\texttt{dijkstra\_path()}\\[-1pt]{\scriptsize tìm một đường}};
+\draw[call] (r.south) -- (6.8,-1.15) -| node[pos=0.2,above]{\scriptsize \texttt{BFS}} (bfs.north);
+\draw[call] (r.south) -- node[right]{\scriptsize \texttt{DFS}} (dfs.north);
+\draw[call] (r.south) -- (6.8,-1.15) -| node[pos=0.2,above]{\scriptsize \texttt{price} | \texttt{time}} (dij.north);
+\draw[call] (dfs.south) -- (6.8,-3.5) -| (rec.north);
+\draw[call] (dfs.south) -- (6.8,-3.5) -| (pr.north);
+\draw[call] (dij.south) -- (dp.north);
+\end{tikzpicture}

@@ -53,7 +53,7 @@ namespace SeatManager {
         std::cout << "\n\n";
     }
 
-    void cli_book(std::string& cmd, HashMap<std::string, Ticket>& Bucket_ticket, Stack<edge>& Stack_trip, Vector<Vector<size_t>>& Bucket_rc,Vector<Vector<char>>& Bucket_seat, Vector<Vector<PriorityQueue<Customer>>>& Bucket_customer) {
+    void cli_book(std::string& cmd, HashMap<std::string, Ticket>& Bucket_ticket, Stack<edge>& Stack_trip, Vector<Vector<size_t>>& Bucket_rc,Vector<Vector<char>>& Bucket_seat, Vector<Vector<PriorityQueue<Customer>>>& Bucket_customer, Stack<std::string>& Stack_ticket, Stack<size_t>& Stack_seat) {
         if (cmd != "book") return;
 
         size_t trip_id = Stack_trip.top().trip_id;
@@ -85,7 +85,8 @@ namespace SeatManager {
         char status = Bucket_seat[trip_id][pos];
 
         if (status == '0') {
-            TicketManager::place_ticket(Bucket_ticket, trip_id, row, col, user_name, Bucket_rc, Bucket_seat);
+            TicketManager::place_ticket(Bucket_ticket, trip_id, row, col, user_name, Bucket_rc, Bucket_seat, Stack_ticket);
+            Stack_seat.push(pos);
             return;
         }
 
@@ -97,9 +98,10 @@ namespace SeatManager {
 
         std::cout << "you have been added to the waiting seats\n";
         Bucket_customer[trip_id][pos].enqueue({user_name, money, trip_id, row, col});
+        Stack_seat.push(pos);   
     }
 
-  void cli_pick(std::string cmd, Vector<Vector<edge>>& Bucket, size_t start, std::fstream& trip_file, Vector<Vector<char>>& Bucket_seat, Vector<Vector<size_t>>& Bucket_rc, HashMap<std::string, Ticket>& Bucket_ticket, Vector<Vector<PriorityQueue<Customer>>>& Bucket_customer) {
+  void cli_pick(std::string cmd, Vector<Vector<edge>>& Bucket, size_t start, std::fstream& trip_file, Vector<Vector<char>>& Bucket_seat, Vector<Vector<size_t>>& Bucket_rc, HashMap<std::string, Ticket>& Bucket_ticket, Vector<Vector<PriorityQueue<Customer>>>& Bucket_customer, Stack<std::string>& Stack_ticket) {
         if (cmd != "pick") return;
 
         size_t arg; std::cin >> arg;
@@ -114,6 +116,7 @@ namespace SeatManager {
         Vector<edge> route_picked = Bucket[arg];
 
         Stack<edge> Stack_trip;
+        Stack<size_t> Stack_seat;
 
 
         while (Stack_trip.size() < route_picked.size()) {
@@ -133,11 +136,26 @@ namespace SeatManager {
                 if (Stack_trip.size() <= 1) return;
 
                 Stack_trip.pop();
+                size_t trip_id = Stack_trip.top().trip_id;
                 Stack_trip.pop();
-                continue;
+
+                Customer gus;
+
+
+                if (!Bucket_customer[trip_id][Stack_seat.top()].isEmpty()) {
+                    Bucket_customer[trip_id][Stack_seat.top()].dequeue(gus);
+                    Stack_seat.pop();
+                    continue;
+                }
+
+                Bucket_seat[trip_id][Stack_seat.top()] = '0';
+                Bucket_ticket.remove(Stack_ticket.top());
+
+                Stack_ticket.pop();
+                Stack_seat.pop();
             }
 
-            cli_book(cmd, Bucket_ticket, Stack_trip, Bucket_rc, Bucket_seat, Bucket_customer);
+            cli_book(cmd, Bucket_ticket, Stack_trip, Bucket_rc, Bucket_seat, Bucket_customer, Stack_ticket, Stack_seat);
         }
     }
 

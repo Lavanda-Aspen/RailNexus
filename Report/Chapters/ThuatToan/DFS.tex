@@ -1,0 +1,110 @@
+\section{DFS: liệt kê hành trình}\label{sec:dfs}
+\subsection{Tổng quan}
+
+\textbf{Mục đích xây dựng thư viện \texttt{DFS.hpp}:} Nhằm liệt kê các hành trình từ ga xuất phát đến ga đích trong RailNexus theo giới hạn số chặng, sử dụng thuật toán tìm kiếm theo chiều sâu (Depth-First Search) kết hợp quay lui.
+
+\subsection{Cấu trúc và thuật toán}
+
+\subsubsection*{Tham số và biến làm việc}
+Các tham số \texttt{cmd}, \texttt{start}, \texttt{end}, \texttt{graph}, \texttt{Bucket} đã được mô tả ở đầu chương; bảng dưới chỉ liệt kê các biến riêng của DFS.
+\begin{center}\renewcommand{\arraystretch}{1.25}\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{6.1cm}|>{\raggedright\arraybackslash}X|}\hline\textbf{Khai báo} & \textbf{Ý nghĩa và cách sử dụng} \\ \hline
+\texttt{size\_t max} & Cận trên của số chặng. Với \texttt{max = 4}, chỉ lưu hành trình có ít hơn 4 chặng. \\ \hline
+\texttt{Vector<edge>\& temp} & Các cung trên nhánh hiện tại. Sau khi đi $0\to1\to3$, \texttt{temp.size()} bằng 2. \\ \hline
+\texttt{bool visited[graph.size()]} & Mỗi ga có một cờ, ban đầu đều bằng \texttt{false}. Ví dụ, \texttt{visited[12] = true} nghĩa là nhánh hiện tại đã đi tới ga 12. Khi quay lui khỏi ga 12, cờ trở về \texttt{false}. \\ \hline
+\texttt{bool* visited} & Con trỏ tới mảng cờ được truyền cho các lời gọi đệ quy. Mọi lời gọi cùng đọc và sửa mảng này. \\ \hline
+\texttt{size\_t i, j, to} & Khi duyệt, $i$ là chỉ số cung và \texttt{to} là ga kế tiếp. Khi in, $i$ là chỉ số hành trình và $j$ là chỉ số cung. \\ \hline
+\end{tabularx}\end{center}
+
+\subsubsection*{Trình tự thực hiện}
+\begin{enumerate}
+\item \texttt{DFS()} trả về ngay nếu \texttt{cmd} khác \texttt{"DFS"}. đọc \texttt{max} bằng \texttt{std::cin} (giá trị được giới hạn tối đa bằng \texttt{TOTAL\_STATION}), Nếu đúng, hàm lấy mốc \texttt{s}, xóa \texttt{Bucket} và tạo \texttt{temp} rỗng cùng mảng \texttt{visited}.
+\item \texttt{DFS\_recursion()} nhận \texttt{start} là ga hiện tại. Nếu \texttt{temp.size()} đã đạt giới hạn, hàm trả về ngay. Nếu chưa đạt giới hạn và \texttt{start == end}, hàm sao chép \texttt{temp} vào \texttt{Bucket} rồi dừng nhánh.
+\item Với mỗi chuyến trong \texttt{graph[start]}, lệnh \texttt{continue} bỏ qua ga đã đánh dấu. Nếu ga còn lại có thể đi tới, hàm đánh dấu ga, thêm chuyến và gọi đệ quy với \texttt{start} mới bằng \texttt{to}.
+\item Khi lời gọi con kết thúc, \texttt{pop\_back()} loại cung cuối và \texttt{visited[to] = false} khôi phục trạng thái trước khi thử cung kế tiếp. Bản sao đã lưu trong \texttt{Bucket} vẫn được giữ nguyên.
+\item \texttt{print\_DFS()} in chỉ số hành trình, ga đầu và trường \texttt{to} của từng cung. Nếu \texttt{Bucket} rỗng, vòng lặp không in tuyến nào.
+\end{enumerate}
+Các hàm đều trả về \texttt{void}. Kết quả được chuyển cho lệnh \texttt{pick} qua \texttt{Bucket}. Ga xuất phát chưa được đánh dấu ở lời gọi đầu, do đó một nhánh có thể quay lại ga này một lần.
+\subsubsection*{Thuật toán cốt lõi}
+
+\textbf{Tìm kiếm theo chiều sâu (\texttt{DFS\_recursion()})}
+
+\begin{lstlisting}
+if (temp.size() >= max) return;
+if (start == end) {
+    Bucket.push_back(temp);
+    return;
+}
+
+for (size_t i = 0; i < graph[start].size(); i++) {
+    size_t to = graph[start][i].to;
+    if (visited[to]) continue;
+    visited[to] = true;
+    temp.push_back(graph[start][i]);
+    DFS_recursion(to, end, max, Bucket, graph, temp, visited);
+    temp.pop_back();
+    visited[to] = false;
+}
+\end{lstlisting}
+
+\subsubsection*{Ví dụ minh họa}
+
+Xét đồ thị ở Hình~\ref{fig:do-thi-vd} với lệnh \texttt{from 0 to 4 DFS 4}; các ga kề được duyệt theo mã tăng dần.
+
+Trong ví dụ, danh sách kề của ga 0 là $[1,2]$, ga 1 là $[3,4]$, ga 2 là $[1,3]$ và ga 3 là $[4]$. Cột giữa biểu diễn \texttt{temp} bằng dãy ga, kể cả ga đầu. Cột cuối ghi thao tác sau khi đạt trạng thái đó.
+\begin{center}\small\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{|c|l|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Bước}&\textbf{Nhánh hiện tại}&\textbf{Thao tác}\\\hline
+1&$0$&Khởi tạo \texttt{temp} và \texttt{Bucket} rỗng. Chọn cung $0\to1$.\\\hline
+2&$0\to1$&Đánh dấu ga 1. Chọn ga 3 trước ga 4.\\\hline
+3&$0\to1\to3$&Đánh dấu ga 3 rồi đi tới ga 4.\\\hline
+4&$0\to1\to3\to4$&Có 3 chặng, $3<4$. Lưu vào \texttt{Bucket[0]}.\\\hline
+5&$0\to1$&Quay lui hai lần, bỏ đánh dấu 4 và 3. Ga 1 vẫn được đánh dấu. Thử cung $1\to4$.\\\hline
+6&$0\to1\to4$&Lưu 2 chặng vào \texttt{Bucket[1]}. Lùi về ga 0, bỏ đánh dấu 4 và 1.\\\hline
+7&$0\to2\to1$&Đi qua ga 2 rồi tới ga 1 vì cờ của ga 1 đã được xóa. Thử tiếp $1\to3\to4$.\\\hline
+8&$0\to2\to1\to3\to4$&Có 4 chặng. Điều kiện $4\ge4$ đúng trước khi xét đích, nên bỏ nhánh và quay về ga 1.\\\hline
+9&$0\to2\to1\to4$&Chọn cung $1\to4$. Lưu vào \texttt{Bucket[2]} rồi lùi về ga 2.\\\hline
+10&$0\to2\to3\to4$&Chọn cung $2\to3$ rồi $3\to4$. Lưu vào \texttt{Bucket[3]}. Quay lui về ga 0 và kết thúc.\\\hline
+\end{tabularx}\end{center}
+
+\textbf{Kết quả của \texttt{print\_DFS()}}
+\begin{lstlisting}[numbers=none,language={}]
+0> 0 -> 1 -> 3 -> 4
+1> 0 -> 1 -> 4
+2> 0 -> 2 -> 1 -> 4
+3> 0 -> 2 -> 3 -> 4
+\end{lstlisting}
+
+\subsection{Phân tích độ phức tạp}
+
+\subsubsection{Quy ước ký hiệu}
+\begin{itemize}
+    \item $n$: số ga; $m$: số cung của đồ thị.
+    \item $b$: số cung ra lớn nhất tại một ga; $D$: độ sâu tối đa của cây đệ quy, $D\le\min(\texttt{max},n)$.
+    \item $P$: số hành trình tìm được; $Q$: số lời gọi đệ quy.
+\end{itemize}
+
+\subsubsection{Độ phức tạp thời gian}
+
+Khác với DFS duyệt đồ thị thông thường ($O(n+m)$), DFS trong RailNexus bỏ đánh dấu khi quay lui nên có thể duyệt lại một ga trên nhiều hành trình khác nhau. Số trạng thái tìm kiếm bị chặn bởi:
+\[
+ Q\le\sum_{i=0}^{D}b^i=
+ \begin{cases}
+ \dfrac{b^{D+1}-1}{b-1}, & b>1,\\
+ D+1, & b=1,\\
+ 1,& b=0.
+ \end{cases}
+\]
+Mỗi lời gọi kiểm tra tối đa $b$ cung. Mỗi lần lưu hành trình có thể sao chép tới $D$ cung; tính cả việc mở rộng \texttt{Bucket}, cận tổng chi phí sao chép là $O(P(D+1))$. Do đó, không tính giải phóng kết quả cũ:
+\[
+ \boxed{T=O\bigl(n+(b+1)Q+P(D+1)\bigr).}
+\]
+
+\subsubsection*{Ước lượng với dữ liệu mẫu}
+Với bộ dữ liệu mẫu ($b\approx 44$), cận $Q\le\sum_{i=0}^{D}b^i$ tăng rất nhanh theo $D$: khoảng $8{,}7\times10^{4}$ lời gọi khi $D=3$, $3{,}8\times10^{6}$ khi $D=4$ và $1{,}7\times10^{8}$ khi $D=5$ (Bảng~\ref{tab:so-sanh-phep-tinh}). Đây là lý do lệnh \texttt{DFS} chỉ phù hợp với giá trị \texttt{max} nhỏ. Chương trình giới hạn \texttt{max} không vượt quá \texttt{TOTAL\_STATION}, nhưng giới hạn này không ngăn được thời gian chạy tăng theo cấp số nhân.
+
+\subsubsection{Độ phức tạp không gian}
+
+Mảng \texttt{visited} chiếm $O(n)$, ngăn xếp đệ quy và \texttt{temp} chiếm $O(D)$. Bộ nhớ phụ là $O(n+D)$, chưa tính đồ thị và kết quả. Lưu $P$ hành trình trong \texttt{Bucket} cần tối đa $O(P(D+1))$ bộ nhớ.
+
+\subsection{Mã nguồn}
+Mã nguồn đầy đủ của \texttt{DFS.hpp} được đính kèm ở Phụ lục~\ref{app:DFS}.

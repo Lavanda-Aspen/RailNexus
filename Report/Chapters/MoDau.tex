@@ -1,0 +1,45 @@
+\chapter{Mở đầu}
+
+\section{Lý do chọn đề tài}
+Hệ thống đặt vé là một ứng dụng quen thuộc: người dùng tìm hành trình giữa hai địa điểm, chọn chỗ ngồi, và có thể tra cứu hoặc hủy vé đã đặt. Phía sau thao tác đơn giản đó là khối lượng dữ liệu lớn: hàng nghìn ga, hơn một trăm nghìn chuyến và gần hai triệu vé. Với quy mô này, việc chọn cấu trúc dữ liệu và giải thuật phù hợp ảnh hưởng trực tiếp đến thời gian phản hồi của chương trình.
+
+Vì vậy, nhóm chọn xây dựng một phần mềm đặt vé tàu để áp dụng các kiến thức của môn Cấu trúc dữ liệu và Giải thuật vào một bài toán có quy mô và yêu cầu gần với thực tế.
+
+\section{Mục tiêu}
+Đề tài hướng đến ba mục tiêu:
+\begin{enumerate}
+  \item Xây dựng phần mềm đặt vé tàu chạy trên dòng lệnh, viết bằng C++.
+  \item Tự cài đặt các cấu trúc dữ liệu và giải thuật cần thiết, không dùng các cấu trúc có sẵn của thư viện chuẩn.
+  \item Phân tích độ phức tạp và đo thời gian chạy của chương trình trên bộ dữ liệu lớn.
+\end{enumerate}
+
+\section{Phạm vi và ràng buộc}
+Phần mềm xử lý các việc sau: tìm và sắp xếp hành trình, đặt ghế, quản lý hàng chờ, hoàn tác, tra cứu và hủy vé. Dữ liệu là dữ liệu mô phỏng, được sinh ngẫu nhiên và lưu trong các tệp nhị phân.
+
+Phần mềm không xử lý thanh toán thật, không hỗ trợ nhiều người dùng đồng thời và không tính thời gian chờ khi chuyển tàu giữa các chặng.
+
+Phần mềm chỉ dùng các thư viện chuẩn \code{iostream}, \code{string}, \code{fstream} và \code{chrono}; mọi cấu trúc dữ liệu và giải thuật đều tự cài đặt.
+
+\section{Chức năng chính}
+Phần mềm cung cấp các chức năng sau:
+\begin{itemize}
+  \item Tìm hành trình giữa hai ga theo số chặng ít nhất, giá thấp nhất hoặc thời gian ngắn nhất; liệt kê các hành trình có số chặng nhỏ hơn một giới hạn cho trước.
+  \item Sắp xếp các hành trình tìm được theo tổng giá hoặc tổng thời gian.
+  \item Chọn một hành trình và đặt ghế cho từng chặng.
+  \item Đưa khách vào hàng chờ khi ghế đã có người; cấp vé cho người chờ khi ghế được trả lại.
+  \item Quay lại chặng trước và hủy vé của chặng đó.
+  \item Tra cứu vé theo mã vé và hủy vé.
+\end{itemize}
+
+\section{Môi trường và công cụ}
+Chương trình được viết bằngC++$17$, biên dịch bằng g++ 15.2.0.
+
+\section{Bố cục báo cáo}
+Ngoài chương mở đầu, báo cáo được tổ chức như sau:
+\begin{itemize}
+  \item \textbf{Tổng quan hệ thống}: mô hình đồ thị, kiến trúc mã nguồn, cú pháp lệnh và định dạng dữ liệu.
+  \item \textbf{Cấu trúc dữ liệu}: mỗi cấu trúc tự cài đặt (\code{Vector}, \code{HashMap}, \code{PriorityQueue}, \code{Stack}) được trình bày trong một chương riêng.
+  \item \textbf{Thuật toán}: mỗi thuật toán (\code{BFS}, \code{DFS}, \code{Dijkstra}, sắp xếp trộn) được trình bày trong một chương riêng.
+  \item \textbf{Các module và sự tương tác}: vai trò của từng module và cách chúng phối hợp khi xử lý lệnh.
+  \item \textbf{Chạy thử và đánh giá}: kịch bản kiểm thử, kết quả đo và hạn chế.
+\end{itemize}

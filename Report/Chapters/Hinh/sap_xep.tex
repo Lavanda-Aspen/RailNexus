@@ -1,0 +1,13 @@
+\begin{tikzpicture}[hinh]
+\node[fmain, minimum width=3.6cm] (m) at (0,0) {\texttt{main()}};
+\node[falg, minimum width=3.6cm] (s) at (0,-1.6) {\texttt{Sort()}};
+\node[falg, minimum width=3.6cm] (ms) at (0,-3.2) {\texttt{merge\_sort\_routes()}};
+\node[falg, minimum width=3.6cm] (mr) at (0,-4.8) {\texttt{merge\_routes()}};
+\node[falg, minimum width=3.6cm] (cr) at (0,-6.4) {\texttt{compare\_route()}};
+\draw[call] (m) -- (s); \draw[call] (s) -- (ms); \draw[call] (ms) -- (mr); \draw[call] (mr) -- (cr);
+\node[anchor=west, text width=9.2cm] at (2.5,-0.0) {được gọi khi gặp lệnh \texttt{sort}};
+\node[anchor=west, text width=9.2cm] at (2.5,-1.6) {đổi mỗi hành trình thành \texttt{RouteItem}, rồi ghi lại \texttt{Bucket} đã sắp};
+\node[anchor=west, text width=9.2cm] at (2.5,-3.2) {chia đôi đoạn, sắp từng nửa bằng đệ quy};
+\node[anchor=west, text width=9.2cm] at (2.5,-4.8) {trộn hai nửa đã sắp thành một đoạn};
+\node[anchor=west, text width=9.2cm] at (2.5,-6.4) {so sánh theo giá, rồi thời gian, rồi số chặng};
+\end{tikzpicture}

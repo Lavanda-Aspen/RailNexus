@@ -1,0 +1,22 @@
+\begin{tikzpicture}[hinh]
+\node[fterm] (s) at (0,0) {lệnh \texttt{cancel} mã vé};
+\node[fdec, minimum width=3.4cm, minimum height=1.2cm] (d1) at (0,-1.7) {mã đúng\\[-1pt]định dạng?};
+\node[fds, minimum width=4.6cm] (g) at (0,-3.5) {\texttt{HashMap::get()}\\[-1pt]{\scriptsize tìm vé theo mã}};
+\node[fdec, minimum width=2.8cm, minimum height=1.1cm] (d2) at (0,-5.2) {có vé?};
+\node[fmod, minimum width=4.6cm] (p) at (0,-6.9) {tách chuyến, hàng, cột\\[-1pt]{\scriptsize kiểm tra chỉ số}};
+\node[fds, minimum width=4.6cm] (r) at (0,-8.6) {\texttt{HashMap::remove()}\\[-1pt]{\scriptsize xóa vé, trả ghế}};
+\node[fds, minimum width=4.6cm] (dq) at (0,-10.3) {\texttt{PriorityQueue::dequeue()}\\[-1pt]{\scriptsize lấy người trả nhiều tiền nhất}};
+\node[fdec, minimum width=3.4cm, minimum height=1.2cm] (d3) at (0,-12.1) {có người chờ?};
+\node[fterm] (e) at (0,-13.8) {xong};
+\node[fmod, minimum width=4.4cm] (pt) at (6.6,-12.1) {\texttt{place\_ticket()}\\[-1pt]{\scriptsize cấp vé cho người chờ}};
+\node[fterm] (er1) at (5.6,-1.7) {báo lỗi};
+\node[fterm] (er2) at (5.6,-5.2) {báo lỗi};
+\draw[call] (s) -- (d1); \draw[call] (d1) -- node[right]{\scriptsize có} (g);
+\draw[call] (g) -- (d2); \draw[call] (d2) -- node[right]{\scriptsize có} (p);
+\draw[call] (p) -- (r); \draw[call] (r) -- (dq); \draw[call] (dq) -- (d3);
+\draw[call] (d3) -- node[right]{\scriptsize không} (e);
+\draw[call] (d3) -- node[above]{\scriptsize có} (pt);
+\draw[call] (pt.south) |- (e.east);
+\draw[call] (d1) -- node[above]{\scriptsize không} (er1);
+\draw[call] (d2) -- node[above]{\scriptsize không} (er2);
+\end{tikzpicture}

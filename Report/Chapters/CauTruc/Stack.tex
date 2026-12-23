@@ -1,0 +1,116 @@
+\section{Stack}\label{sec:stack}
+
+\subsection{Tổng quan}
+\textbf{Mục đích xây dựng thư viện \texttt{Stack.hpp}:} Nhằm cung cấp ngăn xếp tổng quát theo nguyên tắc vào sau ra trước, cài đặt bằng danh sách liên kết đơn.
+
+Trong RailNexus, ngăn xếp phục vụ lệnh \texttt{undo}. Hàm \texttt{cli\_pick()} dùng \texttt{Stack<edge>} (biến \texttt{Stack\_trip}) để lưu các chặng đã đi qua, \texttt{Stack<string>} (biến \texttt{Stack\_ticket}) để lưu mã các vé vừa đặt, và \texttt{Stack<size\_t>} (biến \texttt{Stack\_seat}) để lưu vị trí ngồi vừa đặt. Vì chặng, vị trí ngồi và vé được đặt sau cùng phải được hoàn tác trước.
+
+\subsection{Cấu trúc và thuật toán}
+Mỗi phần tử nằm trong một nút \texttt{Node} (kiểu private) gồm giá trị \texttt{val} và con trỏ \texttt{next} tới nút bên dưới. Trạng thái của ngăn xếp được quản lý bởi hai thuộc tính private:
+\begin{itemize}
+    \item \texttt{head} (\texttt{Node*}): Con trỏ tới nút ở đỉnh ngăn xếp, bằng \texttt{nullptr} khi ngăn xếp rỗng.
+    \item \texttt{size\_} (\texttt{size\_t}): Số phần tử hiện có.
+\end{itemize}
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{|>{\ttfamily\raggedright\arraybackslash}p{4.8cm}|X|}
+\hline
+\textrm{\textbf{Phương thức}} & \textbf{Chức năng chính} \\
+\hline
+Stack() & Khởi tạo ngăn xếp rỗng: \texttt{head = nullptr}, \texttt{size\_ = 0}. \\
+\hline
+\textasciitilde Stack() & Gọi \texttt{free()} để giải phóng mọi nút. \\
+\hline
+void free() (private) & Duyệt từ \texttt{head}, giải phóng từng nút. \\
+\hline
+Node* init(T val) (private) & Cấp phát một nút mới chứa \texttt{val}, \texttt{next = nullptr}. \\
+\hline
+void push(T val) & Tạo nút mới, nối vào trước \texttt{head}, đặt làm \texttt{head} và tăng \texttt{size\_}. \\
+\hline
+void pop() & Bỏ nút ở đỉnh. Nếu ngăn xếp rỗng, in cảnh báo và không làm gì. \\
+\hline
+T top() & Trả về giá trị ở đỉnh. Nếu ngăn xếp rỗng, ném ngoại lệ \texttt{std::runtime\_error}. \\
+\hline
+size\_t size(), bool empty() & Trả về số phần tử và kiểm tra rỗng. \\
+\hline
+\end{tabularx}
+\end{table}
+
+Lớp không định nghĩa hàm dựng sao chép, nên không được truyền theo giá trị; RailNexus luôn truyền \texttt{Stack} bằng tham chiếu.
+
+\newpage
+
+\subsubsection*{Thuật toán cốt lõi}
+\textbf{Thêm và bỏ phần tử ở đỉnh (\texttt{push()}, \texttt{pop()})}
+
+\begin{lstlisting}
+void push(T val) {
+    Node* temp = head;
+    head = init(val);
+    head->next = temp;
+    size_++;
+}
+
+void pop() {
+    if (empty()) {
+        std::cerr << "warning: stack is already empty!";
+        return;
+    }
+    Node* temp = head;
+    head = head->next;
+    delete temp;
+    size_--;
+}
+\end{lstlisting}
+
+\textbf{Phân tích thuật toán:} Cả hai hàm chỉ thay đổi \texttt{head} và một nút, không duyệt các phần tử còn lại, nên chi phí không phụ thuộc vào số phần tử. Danh sách liên kết được chọn thay cho mảng vì không cần biết trước số phần tử (số chặng của hành trình, số vé đặt trong một phiên) và không phải sao chép khi ngăn xếp lớn lên. Đổi lại, mỗi phần tử tốn thêm một con trỏ và một lần cấp phát, giải phóng.
+
+\subsection{Phân tích độ phức tạp}
+
+Các ký hiệu chung của chương áp dụng với $n$ là số phần tử đang lưu (\texttt{size\_}).
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{|>{\ttfamily\raggedright\arraybackslash}p{4.4cm}|c|c|X|}
+\hline
+\textrm{\textbf{Phương thức}} & \textbf{Trung bình} & \textbf{Xấu nhất} & \textbf{Ghi chú kỹ thuật} \\
+\hline
+Stack() & $O(1)$ & $O(1)$ & Gán hai giá trị khởi tạo. \\
+\hline
+\textasciitilde Stack() & $O(n)$ & $O(n)$ & Giải phóng $n$ nút. \\
+\hline
+push (val) & $O(1)$ & $O(1)$ & Một lần cấp phát và đổi con trỏ \texttt{head}. \\
+\hline
+pop () & $O(1)$ & $O(1)$ & Giải phóng một nút. \\
+\hline
+top () & $O(1)$ & $O(1)$ & Đọc trực tiếp \texttt{head->val}. \\
+\hline
+size (), empty () & $O(1)$ & $O(1)$ & Đọc thuộc tính \texttt{size\_}. \\
+\hline
+\end{tabularx}
+\end{table}
+
+Bộ nhớ của ngăn xếp là $O(n)$: mỗi phần tử cần một nút gồm giá trị và một con trỏ.
+
+\subsection{Ví dụ minh họa}
+
+Xét hành trình $0\to2\to1\to3\to4$ ở Hình~\ref{fig:do-thi-vd}, gồm các chuyến có mã $1,4,2,6$. Người dùng đặt ghế ở chặng đầu rồi hoàn tác ở chặng thứ hai. Trong bảng, đỉnh của mỗi ngăn xếp nằm bên phải.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{3.6cm}|l|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Bước} & \textbf{Thao tác} & \textbf{\texttt{Stack\_trip}} & \textbf{\texttt{Stack\_ticket}} \\ \hline
+1 & Đẩy chặng $0\to2$ (chuyến 1) & [1] & [] \\ \hline
+2 & \texttt{book 0 1 300}: đặt ghế hàng 0, cột 1 & [1] & [\texttt{VE000001001}] \\ \hline
+3 & Đẩy chặng $2\to1$ (chuyến 4) & [1, 4] & [\texttt{VE000001001}] \\ \hline
+4 & \texttt{undo}: bỏ hai chặng, lấy mã vé ở đỉnh, xóa vé khỏi bảng băm, trả ghế, bỏ mã vé & [] & [] \\ \hline
+5 & Vòng lặp đẩy lại chặng $0\to2$ & [1] & [] \\ \hline
+\end{tabularx}\end{center}
+
+
+
+\subsection{Mã nguồn}
+Mã nguồn đầy đủ của \texttt{Stack.hpp} được đính kèm ở Phụ lục~\ref{app:Stack}.

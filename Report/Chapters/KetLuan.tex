@@ -1,0 +1,17 @@
+\chapter*{Kết luận}
+\addcontentsline{toc}{chapter}{Kết luận}
+
+Đề tài đã xây dựng RailNexus, một phần mềm đặt vé tàu chạy trên dòng lệnh, xử lý $2\,500$ ga, $109\,940$ chuyến và $1\,857\,784$ vé. Phần mềm tìm hành trình theo số chặng, giá và thời gian, liệt kê và sắp xếp các hành trình, đặt ghế theo từng chặng với hàng chờ ưu tiên và hoàn tác, đồng thời tra cứu và hủy vé. Bốn cấu trúc dữ liệu (\texttt{Vector}, \texttt{Stack}, \texttt{PriorityQueue}, \texttt{HashMap}) và bốn thuật toán (BFS, DFS, Dijkstra, merge sort) đều được tự cài đặt, phân tích độ phức tạp và kiểm thử.
+
+Qua đề tài, nhóm thấy rõ ảnh hưởng của việc chọn cấu trúc dữ liệu: bảng băm cho phép tra vé mà không duyệt toàn bộ vé; ngược lại, hằng số ẩn sau ký hiệu $O(\cdot)$ có thể lớn, như hệ số tải $\alpha\approx 18{,}6$ của bảng băm hay chi phí $n^2$ của Dijkstra. Quá trình kiểm thử cũng cho thấy một thuật toán đúng trên đồ thị nhỏ vẫn có thể sai ở quy mô lớn, như lỗi điều kiện dừng của BFS.
+
+Các hạn chế còn lại và hướng phát triển được nêu ở Chương~\ref{ch:chaythu}.
+
+
+
+\begin{thebibliography}{9}
+\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
+\bibitem{clrs} T. H. Cormen, C. E. Leiserson, R. L. Rivest, C. Stein, \emph{Introduction to Algorithms}, 4th ed., MIT Press, 2022.
+\bibitem{sedgewick} R. Sedgewick, K. Wayne, \emph{Algorithms}, 4th ed., Addison-Wesley, 2011.
+\bibitem{giaotrinh} [Giáo trình môn Cấu trúc dữ liệu và Giải thuật của trường].
+\end{thebibliography}

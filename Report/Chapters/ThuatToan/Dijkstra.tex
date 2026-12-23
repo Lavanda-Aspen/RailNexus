@@ -1,0 +1,130 @@
+\section{Dijkstra: giá hoặc thời gian nhỏ nhất}\label{sec:dijkstra}
+\subsection{Tổng quan}
+
+\textbf{Mục đích xây dựng thư viện \texttt{Dijkstra.hpp}:} Nhằm tìm hành trình có tổng giá vé nhỏ nhất hoặc tổng thời gian di chuyển ngắn nhất từ ga xuất phát đến ga đích trong RailNexus. Thuật toán Dijkstra áp dụng cho đồ thị có trọng số không âm.
+
+\subsection{Cấu trúc và thuật toán}
+
+\subsubsection*{Tham số và biến làm việc}
+Các tham số \texttt{cmd}, \texttt{start}, \texttt{end}, \texttt{graph}, \texttt{Bucket} đã được mô tả ở đầu chương. Trong bảng, $C$ viết tắt cho \texttt{TOTAL\_STATION}; các mảng có $C=2\,500$ phần tử, đánh số từ $0$ đến $2\,499$ theo mã ga.
+\begin{center}\renewcommand{\arraystretch}{1.25}\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{6.1cm}|>{\raggedright\arraybackslash}X|}\hline\textbf{Khai báo} & \textbf{Ý nghĩa và cách sử dụng} \\ \hline
+\texttt{bool by\_price} & Giá trị \texttt{true} chọn giá vé, \texttt{false} chọn thời gian. \\ \hline
+\texttt{size\_t dist[C]} & Chi phí nhỏ nhất đã biết. \texttt{dist[12] = 300} ở chế độ \texttt{price} nghĩa là đã tìm được đường tới ga 12 với giá 300.000 đồng nếu \texttt{reached[12]} đúng. \\ \hline
+\texttt{bool reached[C]} & \texttt{reached[12] = true} nghĩa là đã tìm thấy ít nhất một đường tới ga 12. Chi phí vẫn có thể giảm. \\ \hline
+\texttt{bool visited[C]} & \texttt{visited[12] = true} nghĩa là đã chốt chi phí tối ưu tới ga 12. Cờ này giữ nguyên đến hết lượt tìm. \\ \hline
+\texttt{size\_t parent[C]} & \texttt{parent[1] = 2} nghĩa là ga ngay trước ga 1 trên đường tốt nhất hiện biết là ga 2. \\ \hline
+\texttt{edge parent\_edge[C]} & \texttt{parent\_edge[1]} lưu toàn bộ chuyến $2\to1$, kể cả mã chuyến. Hai chuyến cùng cặp ga vẫn có thể khác giá. \\ \hline
+\texttt{size\_t n, step, i} & Số ga, chỉ số lượt chọn ga và chỉ số dùng khi quét ga hoặc duyệt cung. \\ \hline
+\texttt{edge E}, \texttt{size\_t u, v} & \texttt{E = graph[u][i]} là chuyến đang xét từ ga $u$ đến ga $v$ với \texttt{v = E.to}. \\ \hline
+\texttt{size\_t weight, cost} & \texttt{weight} là trọng số một cung. \texttt{cost} là tổng chi phí từ nguồn đến $v$ nếu đi qua $u$. \\ \hline
+\texttt{Vector<edge> path} & Lưu các cung theo thứ tự truy ngược từ đích, sau đó đảo lại trước khi đưa vào \texttt{Bucket}. \\ \hline
+\texttt{size\_t cur, l, r}, \texttt{edge tmp} & \texttt{cur} là ga đang truy vết. Hai vị trí $l$ và $r-1$ đổi chỗ qua biến tạm \texttt{tmp}. \\ \hline
+\end{tabularx}\end{center}
+
+\texttt{Dijkstra()} và \texttt{dijkstra\_path()} đều trả về \texttt{void} và ghi kết quả qua tham chiếu \texttt{Bucket}. Từ khóa \texttt{inline} cho phép đặt định nghĩa hàm trong tệp tiêu đề được dùng ở nhiều đơn vị biên dịch.
+\subsubsection*{Thuật toán cốt lõi}
+\begin{enumerate}
+\item \texttt{Dijkstra()} bỏ qua lệnh khác \texttt{price} và \texttt{time}. Hàm lấy mốc \texttt{s} rồi gọi \texttt{dijkstra\_path()} với \texttt{by\_price} bằng kết quả so sánh \texttt{cmd == "price"}.
+\item \texttt{dijkstra\_path()} xóa \texttt{Bucket}. Nếu $n>C$ hoặc một trong hai mã ga nằm ngoài $[0,n-1]$, hàm trả về ngay. Các mảng được khởi tạo bằng \texttt{\{\}}. Chỉ ga nguồn có \texttt{reached} đúng và khoảng cách bằng 0.
+\item Mỗi lượt bắt đầu với \texttt{u = n}, tức chưa có ga được chọn. Quét từ 0 đến $n-1$ để tìm ga đã tiếp cận, chưa chốt và có \texttt{dist} nhỏ nhất. Nếu $u=n$ sau vòng quét, không còn ga để xét. Nếu chọn được $u$, đặt \texttt{visited[u] = true} và dừng nếu $u$ là đích.
+\item Với mỗi cung đi từ $u$, bỏ qua ga đến ngoài phạm vi hoặc đã chốt. Chọn trọng số theo lệnh rồi thử cải thiện chi phí tới $v$.
+\item khi \texttt{dijkstra\_path()} kết thúc, hàm lấy mốc \texttt{e}.
+\end{enumerate}
+\begin{lstlisting}
+for (size_t i = 0; i < graph[u].size(); i++) {
+    edge E = graph[u][i];
+    size_t v = E.to;
+    if (v >= n || visited[v]) continue;
+    size_t weight = by_price ? E.price : E.time;
+    size_t cost = dist[u] + weight;
+    if (!reached[v] || cost < dist[v]) {
+        reached[v] = true;
+        dist[v] = cost;
+        parent[v] = u;
+        parent_edge[v] = E;
+    }
+}
+\end{lstlisting}
+
+
+Nếu $v$ chưa được tiếp cận hoặc chi phí mới nhỏ hơn \texttt{dist[v]}, hàm cập nhật đồng thời cờ tiếp cận, chi phí, ga trước và chuyến tương ứng. Khi hai chi phí bằng nhau, hàm giữ tiền nhiệm cũ. Vì trọng số không âm, ga có chi phí nhỏ nhất khi được chọn đã đạt chi phí tối ưu.
+
+\subsubsection*{Truy vết và xuất kết quả}
+Nếu \texttt{visited[end]} sai, hàm trả về với \texttt{Bucket} rỗng. Hàm giao diện in \texttt{No route found} rồi kết thúc trước khi in thời gian.
+
+Nếu đã chốt đích, bắt đầu với \texttt{cur = end}. Mỗi vòng thêm \texttt{parent\_edge[cur]} vào \texttt{path} rồi chuyển đến \texttt{parent[cur]} cho tới khi gặp nguồn. Vòng đảo bắt đầu tại $l=0$, $r=\texttt{path.size()}$. Khi $l+1<r$, đổi hai cung ở $l$ và $r-1$, tăng $l$ và giảm $r$.
+
+Lệnh \texttt{Bucket.push\_back(path)} lưu hành trình ở vị trí 0. Hàm in \texttt{0>}, ga đầu và từng ga đến.
+\subsubsection*{Ví dụ minh họa}
+
+Xét đồ thị ở Hình~\ref{fig:do-thi-vd}. Ký hiệu $d_i$ là chi phí đến ga $i$, $p_i$ là ga tiền nhiệm.
+
+\textbf{Lệnh \texttt{from 0 to 4 price}:} Bảng cập nhật khoảng cách; $\infty$ biểu thị ga chưa được tiếp cận.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|c|c|r|r|r|r|r|X|}
+\hline
+\textbf{Bước} & $u$ & $d_0$ & $d_1$ & $d_2$ & $d_3$ & $d_4$ & \textbf{Cập nhật tiền nhiệm} \\ \hline
+0 & -- & 0 & $\infty$ & $\infty$ & $\infty$ & $\infty$ & Khởi tạo \\
+1 & 0 & 0 & 400 & 200 & $\infty$ & $\infty$ & $p_1=0, p_2=0$ \\
+2 & 2 & 0 & 300 & 200 & 700 & $\infty$ & $p_1=2, p_3=2$ \\
+3 & 1 & 0 & 300 & 200 & 500 & 1200 & $p_3=1, p_4=1$ \\
+4 & 3 & 0 & 300 & 200 & 500 & 600 & $p_4=3$ \\
+5 & 4 & 0 & 300 & 200 & 500 & 600 & Đến đích \\ \hline
+\end{tabularx}
+\end{center}
+
+
+Ở bước 2, đi qua ga 2 làm giá tới ga 1 giảm từ 400 xuống $200+100=300$. Bước 3 giảm giá tới ga 3 từ 700 xuống $300+200=500$ và tìm được đường tới ga 4 với giá $300+900=1200$. Bước 4 thay giá này bằng $500+100=600$.
+
+Truy ngược theo \texttt{parent} được $4\gets3\gets1\gets2\gets0$. Các mã chuyến trong \texttt{path} lần lượt là $[6,2,4,1]$. Sau khi đảo, \texttt{Bucket[0]} chứa $[1,4,2,6]$, ứng với $0\to2\to1\to3\to4$ và tổng giá \textbf{600.000 đồng}.
+
+\subsubsection*{Lệnh \texttt{from 0 to 4 time}}
+\begin{center}\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{|c|c|r|r|r|r|r|X|}\hline
+\textbf{Bước}&$u$&$d_0$&$d_1$&$d_2$&$d_3$&$d_4$&\textbf{Cập nhật theo phút}\\\hline
+0&--&0&$\infty$&$\infty$&$\infty$&$\infty$&Chỉ ga 0 được tiếp cận.\\
+1&0&0&120&180&$\infty$&$\infty$&$p_1=p_2=0$.\\
+2&1&0&120&180&270&180&$120+150=270$, $120+60=180$.\\
+3&2&0&120&180&270&180&Ga 1 đã chốt. $180+100>270$.\\
+4&4&0&120&180&270&180&Chốt đích và dừng.\\\hline
+\end{tabularx}\end{center}
+Ga 2 và ga 4 cùng có chi phí 180. Vòng quét gặp ga 2 trước và chỉ đổi lựa chọn khi chi phí nhỏ hơn. Truy vết $4\gets1\gets0$ cho tuyến $0\to1\to4$, tổng thời gian \textbf{180 phút}.
+\subsection{Phân tích độ phức tạp}
+
+\subsubsection{Quy ước ký hiệu}
+
+\begin{itemize}
+    \item $n$: số ga; $m$: số cung của đồ thị.
+    \item $C$: dung lượng các mảng làm việc (hiện tại $C=2\,500$).
+\end{itemize}
+
+\subsubsection{Độ phức tạp thời gian}
+
+Mỗi lượt chọn ga phải quét $n$ phần tử, thực hiện tối đa $n$ lượt. Mỗi cung ra được xét tối đa một lần khi ga nguồn được chốt. Bảng tổng hợp:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.6cm}|c|X|}
+\hline
+\textbf{Thao tác} & \textbf{Xấu nhất} & \textbf{Ghi chú kỹ thuật} \\ \hline
+Khởi tạo các mảng & $O(C)$ & Khởi tạo năm mảng làm việc. \\ \hline
+Chọn ga tối ưu & $O(n^2)$ & Tối đa $n$ lượt quét $n$ ga. \\ \hline
+Nới lỏng cạnh & $O(m)$ & Xét các cung của mỗi ga đã chốt. \\ \hline
+Truy vết, đảo và lưu & $O(n)$ & Hành trình có tối đa $n-1$ cung. \\ \hline
+\end{tabularx}
+\end{center}
+
+Với $C=\Theta(n)$ khi mở rộng hệ thống, không tính giải phóng kết quả cũ, tổng chi phí trong trường hợp xấu nhất là:
+\[
+ \boxed{T(n,m)=O(n^2+m).}
+\]
+
+
+\subsubsection{Độ phức tạp không gian}
+
+Năm mảng làm việc có dung lượng $C$, hành trình tạm và kết quả chứa tối đa $n-1$ cung. Bộ nhớ phụ là $O(C+n)=O(n)$ khi $C=\Theta(n)$, chưa tính đồ thị.
+
+\subsection{Mã nguồn}
+Mã nguồn đầy đủ của \texttt{Dijkstra.hpp} được đính kèm ở Phụ lục~\ref{app:Dijkstra}.

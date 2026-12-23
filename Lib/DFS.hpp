@@ -45,19 +45,22 @@ void DFS_recursion(size_t start, size_t end, size_t max, Vector<Vector<edge>>& B
 void DFS(const std::string cmd, size_t start, size_t end, Vector<Vector<edge>>& Bucket, Vector<Vector<edge>>& graph) {
     if (cmd != "DFS") return;
 
-    auto s = std::chrono::steady_clock::now();
-
     size_t max ; std::cin >> max;
+
+    max = max > TOTAL_STATION ? TOTAL_STATION : max;
 
     Bucket.clear();
     Vector<edge> temp;
     bool visited[graph.size()] = {};
 
-    DFS_recursion(start, end, max, Bucket, graph, temp, visited);
+    auto s = std::chrono::steady_clock::now();
 
-    print_DFS(Bucket, start);
+    DFS_recursion(start, end, max, Bucket, graph, temp, visited);
 
     auto e = std::chrono::steady_clock::now();
     auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(e - s);
+
+    print_DFS(Bucket, start);
+
     std::cout << "DFS: " << ms.count() << " ms\n"; 
 }

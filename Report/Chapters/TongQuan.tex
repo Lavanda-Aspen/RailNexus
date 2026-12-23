@@ -1,0 +1,269 @@
+\chapter{Tổng quan hệ thống}\label{ch:tongquan}
+
+\section{Quy mô dữ liệu mẫu}
+
+Bộ dữ liệu mẫu kèm theo chương trình được sinh ngẫu nhiên, với quy mô cho trong Bảng~\ref{tab:quymo}.
+
+\begin{table}[H]
+\centering
+\caption{Quy mô bộ dữ liệu mẫu.}
+\label{tab:quymo}
+\begin{tabular}{|l | r | l|}
+\toprule
+Đại lượng & Giá trị & Ghi chú \\
+\midrule
+Số ga & $2\,500$ & mã ga từ $0$ đến $2\,499$ \\
+Số chuyến & $109\,940$ & trung bình khoảng $44$ chuyến đi ra từ mỗi ga \\
+Số vé đã bán & $1\,857\,784$ & mỗi vé ứng với một ghế đã có người \\
+Số hàng ghế mỗi chuyến & $2$ đến $5$ & \\
+Số cột ghế mỗi chuyến & $5$ đến $9$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Mô hình đồ thị}
+
+Mạng tàu được mô hình hóa bằng đồ thị có hướng, trong đó ga là đỉnh và chuyến là cung.
+
+\begin{dn}[Mạng tàu]\label{dn:mangtau}
+Mạng tàu là đồ thị có hướng $G=(V,E)$, trong đó $V=\{0,1,\dots,n-1\}$ là tập các ga với $n=2\,500$, và $E$ là tập các chuyến. Mỗi chuyến $e\in E$ là một bộ $(u_e,v_e,t_e,p_e,\mathrm{id}_e)$ gồm ga đi $u_e\in V$, ga đến $v_e\in V$ với $u_e\neq v_e$, thời gian chạy $t_e$ (đơn vị: phút), giá vé $p_e$ (đơn vị: nghìn đồng) và mã chuyến $\mathrm{id}_e$ duy nhất.
+\end{dn}
+
+\begin{dn}[Hành trình]\label{dn:hanhtrinh}
+Hành trình từ ga $a$ đến ga $b$ là dãy chuyến $R=(e_1,e_2,\dots,e_k)$ với $k\ge 1$ thỏa $u_{e_1}=a$, $v_{e_k}=b$ và $v_{e_i}=u_{e_{i+1}}$ với mọi $1\le i<k$. Số $k$ được gọi là số chặng của $R$. Tổng giá và tổng thời gian của $R$ lần lượt là
+\[
+P(R)=\sum_{i=1}^{k}p_{e_i},\qquad T(R)=\sum_{i=1}^{k}t_{e_i}.
+\]
+\end{dn}
+
+Thời gian chờ để chuyển tàu giữa hai chặng liên tiếp không được tính vào $T(R)$. Với định nghĩa trên, ba tiêu chí tìm hành trình của hệ thống là: số chặng $k$ nhỏ nhất (thuật toán BFS), $P(R)$ nhỏ nhất hoặc $T(R)$ nhỏ nhất (thuật toán Dijkstra), và liệt kê các hành trình có số chặng nhỏ hơn một giới hạn cho trước (thuật toán DFS).
+
+Đồ thị được lưu bằng danh sách kề: phần tử thứ $u$ của \code{Vector<Vector<edge>>} là danh sách các chuyến xuất phát từ ga $u$. Ngoài đồ thị, mỗi chuyến còn gắn với một sơ đồ ghế riêng gồm $r$ hàng và $c$ cột; mỗi ghế chỉ có hai trạng thái: trống hoặc đã có người đặt.
+
+\section{Kiến trúc tổng quan}
+
+Mã nguồn chia thành bốn tầng, mỗi tầng chỉ gọi xuống tầng dưới (Hình~\ref{fig:uml-tong-quan}). Tệp \code{main.cpp} đọc lệnh và điều phối; thư mục \code{Module/} chứa các hàm nghiệp vụ; thư mục \code{Lib/} chứa các thuật toán và cấu trúc dữ liệu tự cài; thư mục \code{DataBase/} chứa dữ liệu. Tệp \code{SAC.hpp} định nghĩa các \code{struct} và hằng số dùng chung cho mọi tầng.
+
+\begin{figure}[H]
+  \centering
+  \input{Chapters/Hinh/tongquan}
+  \caption{Kiến trúc tổng quan. Ý nghĩa các hình dạng ở Hình~\ref{fig:chuthich}.}
+  \label{fig:uml-tong-quan}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Vai trò của các thư mục và tệp chính.}
+\label{tab:thumuc}
+\begin{tabularx}{\textwidth}{|l|Y|}
+  \hline
+  Thư mục, tệp & Vai trò \\
+  \hline
+  \code{main.cpp} & Mở tệp dữ liệu, nạp dữ liệu vào bộ nhớ, đọc lệnh và gọi hàm xử lý. \\
+  \hline
+  \code{Module/Router.hpp} & Xử lý lệnh \code{from}; chọn thuật toán tìm đường theo kiểu tìm. \\
+  \hline
+  \code{Module/SeatManager.hpp} & Xử lý \code{pick}, \code{book}, \code{undo}; in sơ đồ ghế; đưa khách vào hàng chờ. \\
+  \hline
+  \code{Module/TicketManager.hpp} & Tạo vé; xử lý \code{find}, \code{cancel}; cấp vé cho người chờ. \\
+  \hline
+  \code{Module/data.hpp} & Sinh dữ liệu ngẫu nhiên; nạp đồ thị, sơ đồ ghế, vé, hàng chờ vào bộ nhớ. \\
+  \hline
+  \code{Lib/} & \code{Vector}, \code{Stack}, \code{PriorityQueue}, \code{HashMap}, \code{BFS}, \code{DFS}, \code{Dijkstra}, \code{Sort}, \code{SAC}. \\
+  \hline
+  \code{DataBase/} & Ba tệp nhị phân: \code{Trip.txt}, \code{Seat.txt}, \code{Ticket.txt}. \\
+  \hline
+\end{tabularx}
+\end{table}
+
+Chương trình không dùng biến toàn cục. Toàn bộ trạng thái được khai báo trong \code{main()} và truyền vào các hàm nghiệp vụ bằng tham chiếu (Bảng~\ref{tab:trangthai}).
+
+\begin{table}[H]
+\centering
+\caption{Trạng thái của chương trình, khai báo trong \code{main()}.}
+\label{tab:trangthai}
+\begin{tabularx}{\textwidth}{|l|l|Y|}
+  \hline
+  Biến & Kiểu & Ý nghĩa \\
+  \hline
+  \code{graph} & \code{Vector<Vector<edge>>} & Danh sách kề của mạng tàu. \\
+  \hline
+  \code{Bucket} & \code{Vector<Vector<edge>>} & Các hành trình tìm được của lần tìm gần nhất. \\
+  \hline
+  \code{bucket\_rc} & \code{Vector<Vector<size\_t>>} & Số hàng và số cột ghế của mỗi chuyến. \\
+  \hline
+  \code{bucket\_seat} & \code{Vector<Vector<char>>} & Trạng thái từng ghế: \code{'0'} trống, \code{'1'} đã đặt. \\
+  \hline
+  \code{Bucket\_ticket} & \code{HashMap<string, Ticket>} & Bảng băm tra vé theo mã vé. \\
+  \hline
+  \code{Stack\_ticket} & \code{Stack<string>} & Mã các vé vừa đặt, dùng cho \code{undo}. \\
+  \hline
+  \code{Bucket\_customer} & \code{Vector<Vector<PriorityQueue<Customer>>>} & Hàng chờ ưu tiên của từng ghế. \\
+  \hline
+\end{tabularx}
+\end{table}
+
+\medskip
+\noindent\textbf{Ví dụ cách truy xuất nhanh:}
+\begin{itemize}
+  \item \code{graph[u]}: trả về danh sách các chuyến xuất phát từ ga \code{u}.
+  \item \code{bucket\_rc[u][0]} và \code{bucket\_rc[u][1]}: lần lượt là tổng số hàng và tổng số cột của sơ đồ ghế tại chuyến có mã \code{u}.
+  \item Chỉ số phẳng \code{v} của ghế ở hàng \code{r}, cột \code{c} được tính bằng $v = r \cdot \text{tổng\_số\_cột} + c$.
+  \item \code{bucket\_seat[u][v]} và \code{bucket\_customer[u][v]}: trả về trạng thái ghế (\code{'0'}/\code{'1'}) và hàng chờ ưu tiên khách đặt tại chuyến mã \code{u}, vị trí \code{v}.
+\end{itemize}
+
+\section{Giao diện dòng lệnh}
+
+Chương trình đọc lệnh lặp lại cho đến khi gặp \code{exit}. Cú pháp các lệnh được tóm tắt trong Bảng~\ref{tab:lenh}. Lệnh \code{book} và \code{undo} chỉ hợp lệ trong lúc lệnh \code{pick} đang chạy; ngoài ngữ cảnh đó chương trình thông báo lỗi và đọc lệnh tiếp theo.
+
+\begin{table}[H]
+\centering
+\caption{Cú pháp các lệnh.}
+\label{tab:lenh}
+\begin{tabularx}{\textwidth}{|L{4.4cm}|Y|}
+  \hline
+  Lệnh & Ý nghĩa \\
+  \hline
+  \code{help} & In hướng dẫn sử dụng. \\
+  \hline
+  \code{from <A> to <B> <kiểu>} & Tìm hành trình từ ga A đến ga B, với $0\le A,B\le 2\,499$ và $A\ne B$. Kiểu: \code{BFS}, \code{price}, \code{time}, hoặc \code{DFS <m>} (các hành trình dưới $m$ chặng). Kết quả được đánh số từ $0$. \\
+  \hline
+  \code{sort <price|time>} & Sắp xếp kết quả của lệnh \code{from} gần nhất theo tổng giá hoặc tổng thời gian. Cần chạy \code{from} trước. \\
+  \hline
+  \code{pick <n>} & Chọn hành trình số $n$, lần lượt hiển thị sơ đồ ghế từng chặng và chờ \code{book} hoặc \code{undo}. \\
+  \hline
+  \code{book <hàng> <cột> <tiền>} & Trong \code{pick}: đặt ghế ở chặng hiện tại, sau đó nhập tên khách (tối đa 30 ký tự). Ghế đã có người thì vào hàng chờ. \\
+  \hline
+  \code{undo} & Trong \code{pick}: quay lại chặng trước và hủy vé đã đặt ở chặng đó. \\
+  \hline
+  \code{find <mã vé>} & Tra cứu vé qua bảng băm. \\
+  \hline
+  \code{cancel <mã vé>} & Hủy vé; nếu ghế có người chờ thì cấp vé cho người đứng đầu hàng chờ. \\
+  \hline
+  \code{exit} & Thoát chương trình. \\
+  \hline
+\end{tabularx}
+\end{table}
+
+Một phiên làm việc điển hình gồm các lệnh sau; kết quả chạy thật được trình bày ở chương chạy thử.
+
+\begin{lstlisting}[caption={Ví dụ một phiên làm việc (chỉ gồm các lệnh nhập).},label={lst:phien}]
+from 15 to 1203 price
+sort time
+pick 0
+book 1 2 300
+book 0 4 250
+find VE000123205
+cancel VE000123205
+exit
+\end{lstlisting}
+
+\section{Định dạng dữ liệu}\label{sec:dinhdang}
+
+Dữ liệu được lưu trong ba tệp nhị phân gồm các bản ghi có độ dài cố định, ghi trực tiếp từ các \code{struct} trong \code{SAC.hpp}. Dù có đuôi \code{.txt}, các tệp này không phải văn bản thuần. Các giá trị số được lưu dưới dạng chuỗi chữ số kết thúc bằng ký tự \code{'\textbackslash 0'}, nên chương trình đọc chúng bằng \code{std::stoull}. Độ dài cố định cho phép tính vị trí của bản ghi mà không cần quét từ đầu tệp.
+
+Ba tệp được sinh ngẫu nhiên một lần bởi hàm \code{init\_data}. Khi khởi động, chương trình đọc cả ba tệp vào bộ nhớ; trong lúc chạy, mọi thay đổi (đặt vé, hủy vé) chỉ diễn ra trong bộ nhớ và không được ghi ngược lại tệp. Do đó mỗi lần chạy mới đều bắt đầu từ cùng một trạng thái ban đầu.
+
+\Needspace{9\baselineskip}
+\subsection{Tệp Trip.txt}
+\textbf{Vai trò.} Mô tả các chuyến, tức các cung của đồ thị. Mỗi bản ghi $28$ byte là một chuyến; mã chuyến chính là số thứ tự của bản ghi, đếm từ $0$, và cũng là chỉ số của sơ đồ ghế tương ứng trong \code{Seat.txt}.
+
+\begin{table}[H]
+\centering
+\caption{Cấu trúc bản ghi \code{Trip} ($28$ byte).}
+\label{tab:trip}
+\begin{tabularx}{\textwidth}{|l|r|l|Y|}
+  \hline
+  Trường & Byte & Dạng & Ý nghĩa \\
+  \hline
+  \code{trip\_id} & 7 & 6 chữ số + \code{'\textbackslash 0'} & Mã chuyến. \\
+  \hline
+  \code{from} & 6 & 5 chữ số + \code{'\textbackslash 0'} & Ga đi. \\
+  \hline
+  \code{to} & 6 & 5 chữ số + \code{'\textbackslash 0'} & Ga đến. \\
+  \hline
+  \code{minute} & 4 & 3 chữ số + \code{'\textbackslash 0'} & Thời gian chạy, từ $060$ đến $720$ phút (bội của $60$). \\
+  \hline
+  \code{price} & 4 & 3 chữ số + \code{'\textbackslash 0'} & Giá vé, từ $050$ đến $950$ nghìn đồng (bội của $10$). \\
+  \hline
+  \code{newline} & 1 & \code{'\textbackslash n'} & Ký tự xuống dòng. \\
+  \hline
+\end{tabularx}
+\end{table}
+
+\textbf{Nạp vào bộ nhớ.} Hàm \code{load\_graph} đọc lần lượt từng bản ghi, đổi các trường sang số và thêm một cung vào danh sách kề của ga đi.
+
+\Needspace{9\baselineskip}
+\subsection{Tệp Seat.txt}
+\textbf{Vai trò.} Lưu sơ đồ ghế của mọi chuyến. Khối thứ $k$ của tệp ứng với chuyến có mã $k$. Mỗi khối gồm phần đầu $12$ byte, tiếp theo là $r\times c$ ký tự mô tả trạng thái ghế theo thứ tự từng hàng, và cuối cùng là hai byte \code{'\textbackslash 0'} và \code{'\textbackslash n'}.
+
+\Needspace{12\baselineskip}
+
+\begin{table}[H]
+\centering
+\caption{Cấu trúc một khối trong \code{Seat.txt}.}
+\label{tab:seat}
+\begin{tabularx}{\textwidth}{|l|r|l|Y|}
+\hline
+Phần & Byte & Dạng & Ý nghĩa \\
+\hline
+\code{trip\_id} & 7 & 6 chữ số + \code{'\textbackslash 0'} & Mã chuyến. \\
+\hline
+\code{rows}     & 2 & 1 chữ số + \code{'\textbackslash 0'} & Số hàng $r$. \\
+\hline
+\code{cols}     & 3 & 2 chữ số + \code{'\textbackslash 0'} & Số cột $c$. \\
+\hline
+Trạng thái ghế  & $r\cdot c$ & \code{'0'} hoặc \code{'1'} & Ghế ở hàng $i$, cột $j$ nằm ở vị trí $i\cdot c+j$; \code{'0'} là trống, \code{'1'} là đã có người. \\
+\hline
+Kết thúc        & 2 & \code{'\textbackslash 0'}, \code{'\textbackslash n'} & Dấu kết thúc khối. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\textbf{Nạp vào bộ nhớ.} Hàm \code{load\_seat} đọc từng khối, lưu số hàng và số cột vào \code{bucket\_rc}, lưu trạng thái các ghế vào \code{bucket\_seat}. Cả hai đều được đánh chỉ số theo mã chuyến.
+
+\Needspace{12\baselineskip}
+\subsection{Tệp Ticket.txt}
+\textbf{Vai trò.} Lưu các vé đã bán ở trạng thái ban đầu. Mỗi ghế có trạng thái \code{'1'} trong \code{Seat.txt} ứng với đúng một bản ghi trong \code{Ticket.txt}, nên số vé bằng số ghế đã có người. Mỗi bản ghi dài $43$ byte.
+
+\begin{table}[H]
+\centering
+\caption{Cấu trúc bản ghi \code{Ticket} ($43$ byte).}
+\label{tab:ticket}
+\begin{tabularx}{\textwidth}{|l|r|l|Y|}
+\hline
+Trường & Byte & Dạng & Ý nghĩa \\
+\hline
+\code{ticket\_id} & 12 & \code{char} & Mã vé, cấu tạo như Bảng~\ref{tab:mave}. \\
+\hline
+\code{name}       & 30 & \code{char} & Tên khách . \\
+\hline
+\code{newline}    & 1  & \code{'\textbackslash n'} & Ký tự xuống dòng. \\
+\hline
+\end{tabularx}
+\end{table}
+
+Mã vé xác định duy nhất một ghế trên một chuyến. Từ mã vé có thể suy ra chuyến, hàng và cột mà không cần tra thêm, và ngược lại, biết chuyến, hàng, cột là dựng được mã vé.
+
+\begin{table}[H]
+\centering
+\caption{Cấu tạo mã vé, ví dụ \code{VE000123205}.}
+\label{tab:mave}
+\begin{tabular}{|l|r|l|l|}
+\hline
+Thành phần & Ký tự & Ý nghĩa & Ví dụ \\
+\hline
+Tiền tố         & 2 & luôn là \code{VE} & \code{VE} \\
+\hline
+Mã chuyến       & 6 & chuyến chứa ghế & \code{000123} \\
+\hline
+Chỉ số hàng     & 1 & hàng của ghế & \code{2} \\
+\hline
+Chỉ số cột      & 2 & cột của ghế & \code{05} \\
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{Nạp vào bộ nhớ.} Hàm \code{load\_ticket} đọc từng bản ghi và đưa vào bảng băm \code{Bucket\_ticket}, khóa là mã vé. Nhờ đó các lệnh \code{find} và \code{cancel} tra một vé theo mã mà không phải duyệt qua toàn bộ $1\,857\,784$ vé. Khi đặt vé mới, chương trình thêm vé vào bảng băm; khi hủy vé, chương trình xóa vé khỏi bảng băm. Cả hai thao tác chỉ thay đổi bộ nhớ.
+
+Các chương tiếp theo trình bày chi tiết từng cấu trúc dữ liệu và từng thuật toán được dùng để xử lý các tệp và lệnh nêu trên.

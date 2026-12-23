@@ -148,15 +148,17 @@ namespace data {
 
         ticket_file.clear();
         ticket_file.seekg(0, std::ios::beg);
+        size_t count = 0;
 
         Ticket ticket_data;
         while (ticket_file.read(reinterpret_cast<char*>(&ticket_data), sizeof(ticket_data))) {
             Bucket_ticket.put(std::string(ticket_data.ticket_id), ticket_data);
+            count++;
         }
 
         auto end = std::chrono::steady_clock::now();
         auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
-        std::cout << "load_ticket: " << ms.count() << " ms\n"; 
+        std::cout << "load " << count << " ticket: " << ms.count() << " ms\n"; 
     }
 
     void init_Bucket_customer(Vector<Vector<PriorityQueue<Customer>>>& Bucket_customer, Vector<Vector<size_t>>& Bucket_rc) {
@@ -165,15 +167,11 @@ namespace data {
         Bucket_customer.expand(Bucket_rc.size());
 
         for (size_t i = 0; i < Bucket_customer.size(); i++) {
-            Vector<PriorityQueue<Customer>> trip;
-            trip.expand(Bucket_rc[i][0] * Bucket_rc[i][1]);
             Bucket_customer[i].expand(Bucket_rc[i][0] * Bucket_rc[i][1]);
             
             for (size_t j = 0; j < Bucket_rc[i][0] * Bucket_rc[i][1]; j++) {
-                PriorityQueue<Customer> Q(MAX_WAITING_CUSTOMER);
-                trip[j] = Q; 
+                Bucket_customer[i][j] = PriorityQueue<Customer>(MAX_WAITING_CUSTOMER);
             }
-            Bucket_customer[i] = trip;
         }
 
         auto end = std::chrono::steady_clock::now();

@@ -2,7 +2,6 @@
 
 #include <string>
 
-// 1. Cấu trúc một Hộp chứa (Node)
 template <typename K, typename V>
 struct HashNode {
     K key;
@@ -16,7 +15,6 @@ struct HashNode {
     }
 };
 
-// 2. Bảng Băm (HashMap)
 template <typename K, typename V>
 class HashMap {
 private:
@@ -24,12 +22,10 @@ private:
     size_t capacity;
     size_t currentSize;
 
-    // Hàm băm dành cho Key là số nguyên (size_t)
     size_t hashKey(const size_t &key) const {
         return key % capacity;
     }
 
-    // Hàm băm dành cho Key là chuỗi (std::string)
     size_t hashKey(const std::string &key) const {
         size_t hash = 0;
         for (size_t i = 0; i < key.length(); i++) {
@@ -39,7 +35,6 @@ private:
     }
 
 public:
-    // Khởi tạo bảng băm có 101 ngăn trống
     HashMap(size_t cap = 101) {
         capacity = cap;
         currentSize = 0;
@@ -49,13 +44,11 @@ public:
         }
     }
 
-    // Dọn dẹp bộ nhớ khi kết thúc
     ~HashMap() {
         clear();
         delete[] table;
     }
 
-    // Xóa toàn bộ dữ liệu bên trong bảng
     void clear() {
         for (size_t i = 0; i < capacity; i++) {
             HashNode<K, V> *cur = table[i];
@@ -69,12 +62,10 @@ public:
         currentSize = 0;
     }
 
-    // 3. Thêm mới hoặc Cập nhật (put)
     void put(const K &key, const V &value) {
         size_t index = hashKey(key);
         HashNode<K, V> *cur = table[index];
 
-        // Nếu trùng Key thì cập nhật Value mới
         while (cur != nullptr) {
             if (cur->key == key) {
                 cur->value = value;
@@ -83,14 +74,12 @@ public:
             cur = cur->next;
         }
 
-        // Chưa có thì chèn vào đầu danh sách liên kết
         HashNode<K, V> *newNode = new HashNode<K, V>(key, value);
         newNode->next = table[index];
         table[index] = newNode;
         currentSize++;
     }
 
-    // 4. Tìm kiếm (get) - Trả về true nếu thấy, kết quả lưu vào outValue
     bool get(const K &key, V &outValue) const {
         size_t index = hashKey(key);
         HashNode<K, V> *cur = table[index];
@@ -105,7 +94,6 @@ public:
         return false;
     }
 
-    // Kiểm tra xem Key có tồn tại không
     bool containsKey(const K &key) const {
         size_t index = hashKey(key);
         HashNode<K, V> *cur = table[index];
@@ -119,7 +107,6 @@ public:
         return false;
     }
 
-    // 5. Xóa phần tử theo Key (remove)
     bool remove(const K &key) {
         size_t index = hashKey(key);
         HashNode<K, V> *cur = table[index];
@@ -142,7 +129,6 @@ public:
         return false;
     }
 
-    // Trả về số lượng phần tử đang có
     size_t size() const {
         return currentSize;
     }

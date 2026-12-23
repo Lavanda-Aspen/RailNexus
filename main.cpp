@@ -4,6 +4,7 @@
 #include <string>
 #include "Lib/Vector.hpp"
 #include "Lib/DFS.hpp"
+#include "Lib/Sort.hpp"
 #include "Module/Router.hpp"
 #include "Module/SeatManager.hpp"
 #include "Module/TicketManager.hpp"
@@ -44,6 +45,7 @@ int main() {
     Vector<Vector<size_t>> bucket_rc;
     Vector<Vector<char>> bucket_seat;
     HashMap<std::string, Ticket> Bucket_ticket(suitable_size);
+    Stack<std::string> Stack_ticket;
     Vector<Vector<PriorityQueue<Customer>>> Bucket_customer;
 
 
@@ -52,6 +54,8 @@ int main() {
     data::load_seat(bucket_seat, bucket_rc, seat_file);
     data::load_ticket(ticket_file, Bucket_ticket);
     data::init_Bucket_customer(Bucket_customer, bucket_rc);
+
+    std::cout << "loaded 0 - " << TOTAL_STATION - 1 << " Station | " << bucket_rc.size() << " trip\n";
 
 
 
@@ -66,18 +70,20 @@ int main() {
         }
 
 
-        if (cmd != "help" && cmd != "exit" && cmd != "from" && cmd != "find" && cmd != "cancel" && cmd != "pick") {
+        if (cmd != "help" && cmd != "exit" && cmd != "from" && cmd != "find" && cmd != "cancel" && cmd != "pick" && cmd != "sort") {
             std::cout << "Invalid command :(\n";
             continue;
         }
 
         if (cmd == "exit") break;
 
+
         cli_help(cmd);
+        Sort(cmd, Bucket, start);
         router::cli_from_to(cmd, Bucket, graph, start);
-        SeatManager::cli_pick(cmd, Bucket, start, trip_file, bucket_seat, bucket_rc, Bucket_ticket, Bucket_customer);
+        SeatManager::cli_pick(cmd, Bucket, start, trip_file, bucket_seat, bucket_rc, Bucket_ticket, Bucket_customer, Stack_ticket);
         TicketManager::cli_find(cmd, Bucket_ticket, trip_file);
-        TicketManager::cli_cancel(cmd, Bucket_ticket, bucket_rc, bucket_seat, Bucket_customer);     
+        TicketManager::cli_cancel(cmd, Bucket_ticket, bucket_rc, bucket_seat, Bucket_customer, Stack_ticket);     
     }
     
 

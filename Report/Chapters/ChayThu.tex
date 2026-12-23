@@ -1,0 +1,130 @@
+\chapter{Chạy thử và đánh giá}\label{ch:chaythu}
+
+\section{Phương pháp kiểm thử}
+Chương trình được chạy với bộ dữ liệu mẫu ở Chương~\ref{ch:tongquan}. Do chương trình không ghi thay đổi ngược vào tệp (Mục~\ref{sec:dinhdang}), mỗi lần chạy bắt đầu từ cùng một trạng thái, nên các kịch bản độc lập và lặp lại được. Môi trường chạy: Windows 11, trình biên dịch g++ $15.2.0$, 12th Gen Intel(R) Core(TM) i5-1235U (1.30 GHz).
+
+Các kịch bản dưới đây được chạy bằng cách đưa lệnh vào đầu vào chuẩn của chương trình; kết quả ở các bảng và khung mã là kết quả quan sát được. Chuyến $632$ (từ ga $15$ đến ga $409$, giá $110$ nghìn đồng, $300$ phút) có sơ đồ $3$ hàng $\times$ $5$ cột, nhiều kịch bản dùng chuyến này vì chặng $15\to409$ là một chuyến trực tiếp.
+
+\section{Kết quả kiểm thử}
+\begin{table}[H]
+\centering\small
+\caption{Các kịch bản kiểm thử và kết quả quan sát.}
+\label{tab:kichban}
+\begin{tabularx}{\textwidth}{@{}l L{3.5cm} Y c@{}}
+\toprule
+Mã & Lệnh & Kết quả quan sát & Đạt \\
+\midrule
+K1 & \texttt{from 15 to 1203 BFS} & Hành trình $15\to206\to367\to1203$ ($3$ chặng). & \checkmark \\
+K2 & \texttt{from 15 to 1203 price} & Hành trình $15\to409\to2112\to1203$. & \checkmark \\
+K3 & \texttt{from 15 to 1203 time} & Hành trình $15\to1435\to931\to908\to1203$ ($4$ chặng). & \checkmark \\
+K4 & \texttt{from 15 to 1203 DFS 4}, rồi \texttt{sort price}, \texttt{sort time} & $33$ hành trình, đều có $3$ chặng. Sắp theo giá: đầu bảng là $15\to409\to2112\to1203$ ($340$ K, $480$ phút), trùng kết quả K2. Sắp theo thời gian: đầu bảng $15\to794\to2247\to1203$ ($300$ phút). & \checkmark \\
+K5 & Lệnh sai (Mục~\ref{sec:k5}) & Mỗi lệnh sai nhận đúng một thông báo lỗi và chương trình vẫn chạy tiếp. & \checkmark \\
+K6 & \texttt{pick 0}, \texttt{book 1 3 200} (tên An) trên chuyến $632$ & Nhận vé \texttt{VE000632103}; \texttt{find} cho thấy tên An; sau \texttt{cancel} thì \texttt{find} báo \texttt{Ticket not found}. & \checkmark \\
+K7 & Đặt ghế đã có người, ba lần liên tiếp & Hai khách đầu vào hàng chờ; khách thứ ba nhận thông báo ghế đã đủ người chờ. & \checkmark \\
+K8 & \texttt{cancel} vé của ghế có hai người chờ & Vé chuyển cho người trả nhiều tiền hơn trước, rồi đến người còn lại. & \checkmark \\
+K9 & \texttt{book}, rồi \texttt{undo} ở chặng $2$ & Vé chặng $1$ bị xóa, ghế được trả, chương trình quay về chặng $1$. & \checkmark \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{K4: sắp xếp theo giá}\label{sec:k4}
+Đầu bảng sau lệnh \texttt{sort price}:
+\begin{lstlisting}[numbers=none,language={}]
+0> 15 -> 409 -> 2112 -> 1203   | Price: 340 K  | Time: 480 mins
+1> 15 -> 2110 -> 1737 -> 1203  | Price: 800 K  | Time: 840 mins
+2> 15 -> 1505 -> 472 -> 1203   | Price: 890 K  | Time: 1680 mins
+\end{lstlisting}
+Hành trình tối ưu thời gian của Dijkstra (K3) có $4$ chặng nên không nằm trong tập mà \texttt{DFS 4} liệt kê (các hành trình dưới $4$ chặng); vì vậy kết quả sắp theo thời gian của K4 khác K3.
+
+\subsection{K5: các lệnh sai}\label{sec:k5}
+\begin{lstlisting}[numbers=none,language={}]
+from 3000 to 1 BFS   ->  Invalid station
+from 5 to 5 BFS      ->  you already at station 5!
+foo                  ->  Invalid command :(
+book                 ->  you can only use this command while command
+                         'pick' is running
+pick 0   (chua from) ->  You must use cmd: from <station A> to <station B>
+                         <type> before using cmd pick
+find VE12            ->  Invalid ticket ID
+\end{lstlisting}
+
+\subsection{K7, K8: hàng chờ và hủy vé}
+Ghế hàng $0$ cột $0$ của chuyến $632$ đã có người (vé \texttt{VE000632000}, khách có sẵn trong dữ liệu). Hai khách vào hàng chờ, một khách trả $200$ nghìn đồng và một khách trả $400$ nghìn đồng; khách thứ ba bị từ chối. Sau đó vé được hủy liên tiếp:
+
+\begin{lstlisting}[numbers=none,language={}]
+book 0 0 200 (Binh)  ->  you have been added to the waiting seats
+book 0 0 400 (Chi)   ->  you have been added to the waiting seats
+book 0 0 300 (Dung)  ->  this seat is already full! pls choose anther :(
+find VE000632000     ->  Name: Dang Ngoc Lan | Trip ID: 000632 | Row: 0 | Column: 00
+cancel VE000632000   ->  Ticket cancelled successfully
+                         Next customer: Chi
+                         Your ticket: VE000632000
+cancel VE000632000   ->  Ticket cancelled successfully
+                         Next customer: Binh
+                         Your ticket: VE000632000
+cancel VE000632000   ->  Ticket cancelled successfully
+find VE000632000     ->  Ticket not found
+\end{lstlisting}
+Khách trả $400$ nghìn đồng nhận vé trước khách trả $200$ nghìn đồng dù vào hàng chờ sau, đúng với thứ tự ưu tiên của \texttt{PriorityQueue}.
+
+\subsection{K9: hoàn tác}
+Với hành trình $15\to409\to2112\to1203$: \texttt{book 0 3 200} ở chặng $1$ nhận vé \texttt{VE000632003} và chương trình chuyển sang chặng $2$ (chuyến $17876$). Lệnh \texttt{undo} đưa chương trình về chặng $1$, sơ đồ ghế của chuyến $632$ hiển thị ghế hàng $0$ cột $3$ trống lại. Lệnh \texttt{undo} thứ hai ở chặng đầu thoát khỏi \texttt{pick}, và \texttt{find VE000632003} báo \texttt{Ticket not found}.
+
+
+\section{Đo thời gian}
+Mỗi hàm tìm đường, \texttt{Sort}, \texttt{find}, \texttt{cancel} và các hàm nạp dữ liệu in thời gian chạy bằng mili giây. Vì đơn vị là mili giây (số nguyên), các thao tác nhanh cho kết quả $0$; để so sánh bậc độ lớn, mỗi phép đo được lặp $5$ lần và lấy trung bình. Bảng~\ref{tab:thoigian} ghi kết quả; chỉ số lý thuyết lấy từ Bảng~\ref{tab:so-sanh-phep-tinh}.
+
+\begin{table}[H]
+\centering
+\caption{Thời gian chạy đo được (mili giây).}
+\label{tab:thoigian}
+\begin{tabularx}{\textwidth}{|L{5.4cm}|L{4.2cm}|Y|}
+\hline
+Thao tác & Lệnh & Thời gian (ms) \\
+\hline
+\texttt{load\_graph} & khởi động & $55$ \\
+\hline
+\texttt{load\_seat} & khởi động & $491$ \\
+\hline
+\texttt{load\_ticket} & khởi động & $2\,844$ \\
+\hline
+\texttt{init\_Bucket\_customer} & khởi động & $6\,451$ \\
+\hline
+BFS & \texttt{from 15 to 1203 BFS} & $0$ \\
+\hline
+Dijkstra theo giá & \texttt{from 15 to 1203 price} & $6$ \\
+\hline
+Dijkstra theo thời gian & \texttt{from 15 to 1203 time} & $4$ \\
+\hline
+DFS, $\texttt{max}=3$ & \texttt{from 15 to 1203 DFS 3} & $4$ \\
+\hline
+DFS, $\texttt{max}=4$ & \texttt{from 15 to 1203 DFS 4} & $67$ \\
+\hline
+Merge sort & \texttt{sort price} (sau DFS 4) & $0$ \\
+\hline
+Tra vé & \texttt{find VE000632000} & $1$ \\
+\hline
+Hủy vé & \texttt{cancel VE000632000} & $1$ \\
+\hline
+\end{tabularx}
+\end{table}
+
+Nhận xét kết quả: so sánh với Bảng~\ref{tab:so-sanh-phep-tinh}. Ví dụ: BFS nhanh hơn Dijkstra phù hợp với chênh lệch $n+m$ so với $n^2+m$; thời gian của DFS tăng mạnh khi tăng \texttt{max}; thời gian nạp \texttt{Ticket.txt} lớn vì có $1\,857\,784$ bản ghi cần đưa vào bảng băm. Thời gian của \texttt{\detokenize{init_Bucket_customer}} lớn nhất do phải xóa và sao chép sâu nhiều lần.
+
+\section{Điểm mạnh}
+\begin{itemize}
+    \item Toàn bộ cấu trúc dữ liệu và giải thuật được tự cài đặt đúng ràng buộc của đề, tổ chức thành các thư viện \texttt{template} dùng lại được.
+    \item Mã nguồn tách tầng rõ ràng: giao diện, nghiệp vụ, thư viện, dữ liệu; trạng thái tập trung trong \texttt{main()} nên dễ theo dõi.
+    \item Tra vé theo mã bằng bảng băm, không phải duyệt qua $1\,857\,784$ vé.
+    \item Hàng chờ ưu tiên theo số tiền, kèm giới hạn $2$ người mỗi ghế.
+    \item Định dạng tệp có độ dài bản ghi cố định cho phép \texttt{print\_seat\_data()} nhảy thẳng tới bản ghi của chuyến bằng \texttt{seekg}.
+\end{itemize}
+
+\section{Hạn chế}
+Các hạn chế dưới đây đều được kiểm chứng khi chạy chương trình hoặc đọc mã nguồn.
+\begin{enumerate}
+    \item \textbf{Nhập tên quá $30$ ký tự gây vòng lặp vô hạn} trong \texttt{cli\_book()}: biến \texttt{user\_name} được khai báo lại bên trong vòng \texttt{while}, nên biến được kiểm tra không bao giờ đổi. Khi chạy, chương trình in lặp lại thông báo lỗi mãi. Ngoài ra tên chỉ đọc được một từ (\texttt{std::cin >>}), không có khoảng trắng.
+    \item \textbf{Thay đổi không được lưu.} Vé đặt và vé hủy chỉ nằm trong bộ nhớ; thoát chương trình là mất.
+    \item \textbf{DFS tăng theo cấp số nhân} theo \texttt{max} (Bảng~\ref{tab:so-sanh-phep-tinh}).
+    \item \textbf{Mô hình đơn giản:} không tính thời gian chờ khi chuyển tàu, không xử lý thanh toán, không hỗ trợ nhiều người dùng đồng thời.
+\end{enumerate}

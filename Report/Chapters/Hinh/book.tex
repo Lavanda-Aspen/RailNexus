@@ -1,0 +1,23 @@
+\begin{tikzpicture}[hinh]
+\node[fterm] (s) at (0,0) {\texttt{cli\_book()}: đọc hàng, cột, tiền};
+\node[fdec, minimum width=2.8cm, minimum height=1.1cm] (d1) at (0,-1.9) {đủ tiền?};
+\node[fdec, minimum width=3.2cm, minimum height=1.2cm] (d2) at (0,-3.9) {hàng, cột\\[-1pt]hợp lệ?};
+\node[fmod, minimum width=3.4cm] (nm) at (0,-5.6) {nhập tên khách};
+\node[fdec, minimum width=2.8cm, minimum height=1.1cm] (d3) at (0,-7.4) {ghế trống?};
+\node[fmod, minimum width=3.4cm] (pt) at (0,-9.5) {\texttt{place\_ticket()}\\[-1pt]{\scriptsize tạo vé, đánh dấu ghế}};
+\node[fterm, minimum width=3.4cm] (t1) at (0,-11.3) {có vé mới};
+\node[fdec, minimum width=3.2cm, minimum height=1.2cm] (d4) at (6.4,-7.4) {hàng chờ đầy?};
+\node[fds, minimum width=3.6cm] (eq) at (6.4,-9.5) {\texttt{enqueue()}\\[-1pt]{\scriptsize vào hàng chờ của ghế}};
+\node[fterm, minimum width=3.6cm] (t2) at (6.4,-11.3) {vào hàng chờ};
+\node[fterm] (e1) at (5.0,-1.9) {lỗi: nhập lại};
+\node[fterm] (e2) at (5.0,-3.9) {lỗi: nhập lại};
+\node[fterm] (e3) at (11.5,-7.4) {lỗi: nhập lại};
+\draw[call] (s) -- (d1); \draw[call] (d1) -- node[right]{\scriptsize có} (d2);
+\draw[call] (d2) -- node[right]{\scriptsize có} (nm); \draw[call] (nm) -- (d3);
+\draw[call] (d3) -- node[right]{\scriptsize có} (pt); \draw[call] (pt) -- (t1);
+\draw[call] (d3) -- node[above]{\scriptsize không} (d4);
+\draw[call] (d4) -- node[right]{\scriptsize không} (eq); \draw[call] (eq) -- (t2);
+\draw[call] (d4) -- node[above]{\scriptsize có} (e3);
+\draw[call] (d1) -- node[above]{\scriptsize không} (e1);
+\draw[call] (d2) -- node[above]{\scriptsize không} (e2);
+\end{tikzpicture}

@@ -79,6 +79,7 @@ inline void Sort(const std::string cmd, Vector<Vector<edge>>& Bucket, size_t sta
     }
 
     merge_sort_routes(items, 0, items.size() - 1);
+    auto e = std::chrono::steady_clock::now();
 
     for (size_t i = 0; i < items.size(); i++) {
         Bucket[i] = items[i].path;
@@ -88,10 +89,9 @@ inline void Sort(const std::string cmd, Vector<Vector<edge>>& Bucket, size_t sta
         }
         size_t p = by_price ? items[i].primary_cost : items[i].secondary_cost;
         size_t t = by_price ? items[i].secondary_cost : items[i].primary_cost;
-        std::cout << " | Price: " << p << " K | Time: " << t << " mins\n";
+        std::cout << "\t\t | Price: " << p << " K | Time: " << t << " mins\n";
     }
 
-    auto e = std::chrono::steady_clock::now();
     auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(e - s);
     std::cout << "Sort (" << type << "): " << ms.count() << " ms\n";
 }

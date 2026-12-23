@@ -1,0 +1,41 @@
+\chapter{Cấu trúc dữ liệu}\label{ch:cautruc}
+
+\section{Các cấu trúc dữ liệu của hệ thống}
+Chương này trình bày các cấu trúc dữ liệu tự cài đặt trong thư mục \texttt{Lib/}. Mỗi cấu trúc được chọn vì một nhu cầu cụ thể của RailNexus, tóm tắt ở Bảng~\ref{tab:cautruc}. Các chương sau chỉ nhắc đến cấu trúc dữ liệu qua tên và độ phức tạp đã nêu ở đây.
+
+\begin{table}[H]
+\centering
+\caption{Các cấu trúc dữ liệu, nơi sử dụng và độ phức tạp của thao tác chính.}
+\label{tab:cautruc}
+\begin{tabularx}{\textwidth}{|l|L{3cm}|L{3.9cm}|Y|}
+\hline
+Cấu trúc & Cài đặt bằng & Nơi dùng & Thao tác chính \\
+\hline
+\texttt{Vector} & mảng động tự giãn & \texttt{graph}, \texttt{Bucket}, \texttt{bucket\_seat}, \texttt{bucket\_rc}, hàng đợi của BFS & truy cập $O(1)$; \texttt{push\_back} $O(1)^{*}$ \\
+\hline
+\texttt{Stack} & danh sách liên kết đơn & \texttt{Stack\_trip}, \texttt{Stack\_ticket} (lệnh \texttt{undo}) & \texttt{push}, \texttt{pop}, \texttt{top} $O(1)$ \\
+\hline
+\texttt{PriorityQueue} & mảng có thứ tự, kích thước cố định & \texttt{Bucket\_customer}: hàng chờ của từng ghế & \texttt{enqueue} $O(n)$ với $n\le 2$; \texttt{dequeue} $O(1)$ \\
+\hline
+\texttt{HashMap} & bảng băm, nối chuỗi & \texttt{Bucket\_ticket}: tra vé theo mã vé & \texttt{put}, \texttt{get}, \texttt{remove} $O(1+\alpha)$ \\
+\hline
+\end{tabularx}
+\end{table}.
+
+\section{Quy ước chung}
+\begin{itemize}
+    \item \textbf{Cài đặt.} Mọi cấu trúc là lớp \texttt{template<typename T>}, tự quản lý bộ nhớ bằng \texttt{new} và \texttt{delete}, và giải phóng trong hàm hủy.
+    \item \textbf{Ký hiệu.} $n$ là số phần tử đang lưu; $C$ là sức chứa của vùng nhớ đã cấp phát. Các phép gán và so sánh trên một phần tử kiểu \texttt{T} được quy ước tốn $O(1)$; khi \texttt{T} là kiểu phức tạp, chi phí thực tế nhân thêm chi phí sao chép \texttt{T}.
+    \item \textbf{Cột ``Trung bình'' và ``Xấu nhất''.} Xấu nhất là chi phí lớn nhất của một lời gọi. Trung bình là chi phí của một lời gọi khi xét nhiều lời gọi liên tiếp (khấu hao, ký hiệu $^{*}$) hoặc là kỳ vọng khi khóa phân bố đều (bảng băm).
+    \item \textbf{Kiểm tra lỗi.} Một số hàm giả định điều kiện đầu vào đúng, ví dụ \texttt{pop\_back()} khi mảng rỗng. Các trường hợp này được ghi chú trong bảng phương thức.
+\end{itemize}
+
+Cách phân tích độ phức tạp ở các mục sau theo~\cite{clrs}.
+
+\section{Cách trình bày mỗi cấu trúc}
+Mỗi cấu trúc gồm: \emph{Tổng quan} (mục đích, nơi dùng); \emph{Cấu trúc và thuật toán} (thuộc tính, bảng phương thức, đoạn mã cốt lõi); \emph{Phân tích độ phức tạp}; \emph{Ví dụ minh họa} (nếu cần); và \emph{Mã nguồn}. Mã nguồn đầy đủ nằm ở Phụ lục~\ref{ch:phuluc}.
+
+\input{Chapters/CauTruc/Vector}
+\input{Chapters/CauTruc/Stack}
+\input{Chapters/CauTruc/PriorityQueue}
+\input{Chapters/CauTruc/HashMap}

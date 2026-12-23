@@ -49,6 +49,9 @@ void BFS(const std::string cmd, size_t start, size_t end, Vector<Vector<edge>>& 
         }
     }
 
+    
+    auto e = std::chrono::steady_clock::now();
+
     for (size_t i = 0; i < Bucket.size(); i++) {
         std::cout << i << "> " << start;
         for (size_t j = 0; j < Bucket[i].size(); j++) {
@@ -57,7 +60,6 @@ void BFS(const std::string cmd, size_t start, size_t end, Vector<Vector<edge>>& 
         std::cout << '\n';
     }
 
-    auto e = std::chrono::steady_clock::now();
     auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(e - s);
     std::cout << "BFS: " << ms.count() << " ms\n"; 
 }

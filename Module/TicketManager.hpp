@@ -6,6 +6,7 @@
 #include "../Lib/HashMap.hpp"
 #include "../Lib/Vector.hpp"
 #include "../Lib/PriorityQueue.hpp"
+#include "../Lib/Stack.hpp"
 #include <fstream>
 #include <cstring>
 namespace TicketManager {
@@ -19,8 +20,9 @@ namespace TicketManager {
         return ticket_data;
     }
 
-    void place_ticket(HashMap<std::string, Ticket>& Bucket_ticket, size_t trip_id, size_t row, size_t col, std::string user_name, Vector<Vector<size_t>>& Bucket_rc, Vector<Vector<char>>& Bucket_seat) {
+    void place_ticket(HashMap<std::string, Ticket>& Bucket_ticket, size_t trip_id, size_t row, size_t col, std::string user_name, Vector<Vector<size_t>>& Bucket_rc, Vector<Vector<char>>& Bucket_seat, Stack<std::string>& Stack_ticket ) {
              Ticket ticket_data = init_ticket_data(trip_id, row, col, user_name);
+             Stack_ticket.push(ticket_data.ticket_id);
              Bucket_ticket.put(std::string(ticket_data.ticket_id), ticket_data);
              Bucket_seat[trip_id][row * Bucket_rc[trip_id][1] + col] = '1';
              std::cout << "Your ticket: " << ticket_data.ticket_id << "\n";
@@ -85,7 +87,8 @@ namespace TicketManager {
         HashMap<std::string, Ticket>& Bucket_ticket,
         Vector<Vector<size_t>>& Bucket_rc,
         Vector<Vector<char>>& Bucket_seat,
-        Vector<Vector<PriorityQueue<Customer>>>& Bucket_customer
+        Vector<Vector<PriorityQueue<Customer>>>& Bucket_customer,
+        Stack<std::string>& Stack_ticket
     ) {
         if (cmd != "cancel") return;
 
@@ -151,7 +154,8 @@ namespace TicketManager {
                 customer.col,
                 customer.user_name,
                 Bucket_rc,
-                Bucket_seat
+                Bucket_seat,
+                Stack_ticket
             );
         }
 

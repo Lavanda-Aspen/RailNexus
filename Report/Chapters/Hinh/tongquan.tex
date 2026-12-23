@@ -1,0 +1,21 @@
+\begin{tikzpicture}[hinh]
+\node[fmain, minimum width=5.4cm] (main) at (7.4,0) {\texttt{main.cpp}\\[-1pt]{\scriptsize giao diện dòng lệnh}};
+\node[fmod, minimum width=3.4cm] (rt) at (1.7,-2.3) {\texttt{router}};
+\node[fmod, minimum width=3.4cm] (st) at (5.5,-2.3) {\texttt{SeatManager}};
+\node[fmod, minimum width=3.4cm] (tk) at (9.3,-2.3) {\texttt{TicketManager}};
+\node[fmod, minimum width=3.4cm] (dt) at (13.1,-2.3) {\texttt{data}};
+\node[falg, minimum width=3.4cm] (al) at (1.7,-4.9) {Thuật toán\\[-1pt]{\scriptsize BFS, DFS,}\\[-2pt]{\scriptsize Dijkstra, Sort}};
+\node[fds, minimum width=6.0cm] (ds) at (7.4,-4.9) {Cấu trúc dữ liệu\\[-1pt]{\scriptsize Vector, Stack, PriorityQueue, HashMap}};
+\node[ffile, minimum width=2.7cm] (db) at (13.45,-4.9) {\texttt{DataBase/}\\[-2pt]{\scriptsize Trip, Seat, Ticket}};
+\node[fnote, minimum width=14.8cm] (sac) at (7.4,-6.9) {{\scriptsize \texttt{SAC.hpp}: các \texttt{struct} và hằng số dùng chung của mọi tầng}};
+% main gọi bốn module
+\foreach \m in {rt,st,tk,dt}{\draw[call] (main.south) -- (7.4,-1.15) -| (\m.north);}
+% phụ thuộc giữa các tầng
+\draw[dep] (rt.south) -- (al.north);
+\draw[dep] (st.east) -- (tk.west);
+\draw[dep] (st.south) -- (st.south |- ds.north);
+\draw[dep] (tk.south) -- (tk.south |- ds.north);
+\draw[dep] (al.east) -- (ds.west);
+\draw[dep] ([xshift=-1.4cm]dt.south) |- (ds.east);
+\draw[dep] ([xshift=0.35cm]dt.south) -- node[right]{\scriptsize đọc} ([xshift=0.35cm]dt.south |- db.north);
+\end{tikzpicture}

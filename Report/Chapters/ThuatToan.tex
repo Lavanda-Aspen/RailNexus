@@ -1,0 +1,131 @@
+\chapter{Thuật toán}\label{ch:thuattoan}
+
+\section{Bài toán và giao diện chung}
+Chương này trình bày bốn thuật toán của RailNexus. BFS, DFS và Dijkstra tìm hành trình từ ga $A$ đến ga $B$ theo ba tiêu chí khác nhau (Mục~\ref{sec:sosanh}); merge sort sắp xếp các hành trình tìm được.
+
+Lệnh \texttt{from A to B <kiểu>} do hàm \texttt{router::cli\_from\_to()} xử lý. Hàm này lần lượt gọi \texttt{DFS()}, \texttt{BFS()} và \texttt{Dijkstra()}; mỗi hàm kiểm tra \texttt{cmd} và chỉ chạy khi khớp (\texttt{"DFS"}, \texttt{"BFS"}, hoặc \texttt{"price"}, \texttt{"time"}), các hàm còn lại trả về ngay. Lệnh \texttt{sort} do \texttt{main()} gọi trực tiếp hàm \texttt{Sort()}.
+
+Ba thuật toán tìm đường có cùng chữ ký:
+\begin{lstlisting}
+void F(const std::string cmd, size_t start, size_t end,
+       Vector<Vector<edge>>& Bucket, Vector<Vector<edge>>& graph);
+\end{lstlisting}
+Hàm trả về \texttt{void}: kết quả được ghi vào \texttt{Bucket} qua tham chiếu rồi in ra màn hình. Lệnh \texttt{pick} sau đó đọc hành trình từ \texttt{Bucket}.
+
+\section{Dữ liệu dùng chung}
+Mỗi chuyến là một cung có hướng, lưu trong cấu trúc \texttt{edge} do hàm \texttt{data::load\_graph()} tạo ra từ \texttt{Trip.txt}:
+\begin{lstlisting}
+typedef struct {
+    size_t to;        // ga den
+    size_t time;      // thoi gian (phut)
+    size_t price;     // gia ve (nghin dong)
+    size_t trip_id;   // ma chuyen, tra cuu so do ghe
+} edge;
+\end{lstlisting}
+\begin{itemize}
+    \item \texttt{graph[u]} là danh sách các chuyến xuất phát từ ga $u$ (danh sách kề). Ví dụ \texttt{graph[2][0] = edge\{1, 90, 100, 4\}} là chuyến mã $4$ đi từ ga $2$ đến ga $1$, mất $90$ phút, giá $100$ nghìn đồng.
+    \item \texttt{Bucket[k]} là hành trình thứ $k$: một dãy \texttt{edge} theo đúng Định nghĩa~\ref{dn:hanhtrinh}. Ga xuất phát không nằm trong dãy; nó được in riêng khi xuất kết quả.
+    \item Mã ga là số nguyên từ $0$ đến $\texttt{TOTAL\_STATION}-1=2\,499$.
+\end{itemize}
+
+\section{Ký hiệu}
+Các ký hiệu sau dùng cho cả chương; mỗi mục chỉ định nghĩa thêm ký hiệu riêng của nó.
+\begin{itemize}
+    \item $n$: số ga; $m$: số cung. Bộ dữ liệu mẫu có $n=2\,500$ và $m=109\,940$.
+    \item $b$: số cung ra của một ga. Trung bình $b=m/n\approx 44$.
+    \item $D$: số chặng lớn nhất của một hành trình; $P$: số hành trình trong \texttt{Bucket}.
+\end{itemize}
+
+\section{Đồ thị ví dụ}
+Các ví dụ minh họa của chương dùng chung một đồ thị $5$ ga ở Hình~\ref{fig:do-thi-vd}, để kết quả của các thuật toán so sánh được với nhau. Mỗi nhãn cung ghi giá vé (nghìn đồng) và thời gian (phút). Mã chuyến và trọng số cho ở Bảng~\ref{tab:chuyen-vd}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=3.2cm,y=1.25cm,station/.style={circle,draw,minimum size=8mm,inner sep=0pt},>=stealth,lab/.style={font=\footnotesize,fill=white,inner sep=1.7pt}]
+\node[station] (a) at (0,0) {0};
+\node[station] (b) at (1,1) {1};
+\node[station] (c) at (1,-1) {2};
+\node[station] (d) at (2,0) {3};
+\node[station] (e) at (3,0) {4};
+\draw[->,thick] (a)--node[lab,above left] {400; 120} (b);
+\draw[->,thick] (a)--node[lab,below left] {200; 180} (c);
+\draw[->,thick] (b)--node[lab,above right] {200; 150} (d);
+\draw[->,thick] (b) to[bend left=26] node[lab,above] {900; 60} (e);
+\draw[->,thick] (c)--node[lab,left] {100; 90} (b);
+\draw[->,thick] (c)--node[lab,below right] {500; 100} (d);
+\draw[->,thick] (d)--node[lab,above] {100; 90} (e);
+\end{tikzpicture}
+\caption{Đồ thị ví dụ. Nhãn cung: giá vé (nghìn đồng); thời gian (phút).}
+\label{fig:do-thi-vd}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Các chuyến của đồ thị ví dụ.}
+\label{tab:chuyen-vd}
+\begin{tabular}{@{}rcccc@{}}
+\toprule
+Mã chuyến & Từ ga & Đến ga & Giá & Thời gian \\
+\midrule
+0 & 0 & 1 & 400 & 120 \\
+1 & 0 & 2 & 200 & 180 \\
+2 & 1 & 3 & 200 & 150 \\
+3 & 1 & 4 & 900 & 60 \\
+4 & 2 & 1 & 100 & 90 \\
+5 & 2 & 3 & 500 & 100 \\
+6 & 3 & 4 & 100 & 90 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Đo thời gian chạy}
+Mỗi thuật toán lấy hai mốc bằng \texttt{std::chrono::steady\_clock::now()}~\cite{cppref_chrono} và in hiệu của chúng dưới dạng \texttt{"<tên>: <t> ms"}. Khoảng thời gian này không gồm cả bước in kết quả. Vì vậy các số đo dùng để so sánh chi phí thuần của riêng phần tính toán.
+
+\section{So sánh các thuật toán}\label{sec:sosanh}
+Bảng~\ref{tab:so-sanh-tt} so sánh bài toán mà mỗi thuật toán giải. Bảng~\ref{tab:so-sanh-phep-tinh} thay các ký hiệu bằng số liệu của bộ dữ liệu mẫu; đó là các chỉ số lý thuyết, không phải số lệnh CPU hay thời gian đo được.
+
+\begin{table}[H]
+\centering
+\caption{So sánh các thuật toán.}
+\label{tab:so-sanh-tt}
+\begin{tabularx}{\textwidth}{|l|L{3.4cm}|L{3.4cm}|Y|}
+\hline
+Thuật toán & Mục tiêu & Kết quả & Thời gian; bộ nhớ phụ \\
+\hline
+BFS & ít chặng nhất & một hành trình & $O(n+m)$; $O(n)$ \\
+\hline
+DFS & liệt kê hành trình dưới \texttt{max} chặng & $P$ hành trình & $O\bigl(n+(b+1)Q+P(D+1)\bigr)$ với $Q\le\sum_{i=0}^{D}b^i$; $O(n+D)$ \\
+\hline
+Dijkstra & tổng giá hoặc tổng thời gian nhỏ nhất & một hành trình & $O(n^2+m)$; $O(n)$ \\
+\hline
+Merge sort & sắp xếp $P$ hành trình & \texttt{Bucket} đã sắp & $O(PD\log P)$; $O(PD)$ \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Số phép tính ước lượng với $n=2\,500$, $m=109\,940$, $b=44$.}
+\label{tab:so-sanh-phep-tinh}
+\begin{tabular}{@{}l l r@{}}
+\toprule
+Thuật toán & Chỉ số & Giá trị \\
+\midrule
+BFS & $n+m$ & $112\,440$ \\
+Dijkstra & $n^2+m$ & $6\,359\,940$ \\
+DFS, $D=3$ & cận $Q$ & $87\,165$ \\
+DFS, $D=4$ & cận $Q$ & $3\,835\,261$ \\
+DFS, $D=5$ & cận $Q$ & $168\,751\,485$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Cách phân tích độ phức tạp ở các mục sau theo~\cite{clrs}.
+
+\section{Cách trình bày mỗi thuật toán}
+Mỗi thuật toán gồm: \emph{Tổng quan} (bài toán, lý do chọn); \emph{Cấu trúc và thuật toán} (biến làm việc, trình tự thực hiện, đoạn mã cốt lõi); \emph{Ví dụ minh họa} trên đồ thị ở Hình~\ref{fig:do-thi-vd}; \emph{Phân tích độ phức tạp}; và \emph{Mã nguồn} ở Phụ lục~\ref{ch:phuluc}.
+
+\input{Chapters/ThuatToan/BFS}
+\input{Chapters/ThuatToan/DFS}
+\input{Chapters/ThuatToan/Dijkstra}
+\input{Chapters/ThuatToan/MergeSort}

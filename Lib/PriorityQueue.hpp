@@ -46,6 +46,7 @@ public:
     }
     bool enqueue(const T& x) {
         if (isFull()) return false;
+        if (Q == nullptr) Q = new T[maxSize];
         int i = count - 1;
         while (i >= 0 && Q[i] > x) {
             Q[i + 1] = Q[i];

@@ -1,0 +1,77 @@
+\section{BFS: ít chặng nhất}\label{sec:bfs}
+
+\subsection{Tổng quan}
+\textbf{Mục đích xây dựng thư viện \texttt{BFS.hpp}:} Nhằm tìm hành trình có số chặng ít nhất từ ga xuất phát đến ga đích bằng thuật toán tìm kiếm theo chiều rộng (Breadth-First Search). Khi mỗi cung được tính là một chặng, BFS duyệt các ga theo từng lớp khoảng cách từ ga xuất phát, nên lần đầu gặp ga đích cho số chặng nhỏ nhất. BFS chỉ trả về một hành trình và không xét giá vé hay thời gian; hai tiêu chí đó thuộc về Dijkstra.
+
+\subsection{Cấu trúc và thuật toán}
+
+\subsubsection*{Tham số và biến làm việc}
+Các tham số \texttt{cmd}, \texttt{start}, \texttt{end}, \texttt{graph}, \texttt{Bucket} đã được mô tả ở đầu chương; bảng dưới chỉ liệt kê các biến riêng của BFS.
+
+\begin{center}\renewcommand{\arraystretch}{1.25}\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{6.1cm}|>{\raggedright\arraybackslash}X|}\hline\textbf{Khai báo} & \textbf{Ý nghĩa và cách sử dụng} \\ \hline
+\texttt{bool visited[graph.size()]} & \texttt{visited[v] = true} nghĩa là ga $v$ đã được đưa vào hàng đợi. Ga được đánh dấu ngay khi đưa vào hàng đợi nên mỗi ga vào hàng đợi nhiều nhất một lần. \\ \hline
+\texttt{size\_t parent[]} & \texttt{parent[v]} là ga đứng ngay trước $v$ trên đường đi ngắn nhất tìm được. \\ \hline
+\texttt{edge parent\_edge[]} & \texttt{parent\_edge[v]} lưu cả chuyến dẫn tới $v$, kể cả mã chuyến, vì hai chuyến cùng cặp ga có thể khác giá. \\ \hline
+\texttt{Vector<size\_t> q}, \texttt{size\_t head} & Hàng đợi các ga. Phần tử được thêm bằng \texttt{push\_back()}; \texttt{head} là chỉ số của phần tử đầu hàng, tăng lên khi lấy ra. \\ \hline
+\texttt{Vector<edge> path} & Các cung truy ngược từ đích, đảo lại trước khi đưa vào \texttt{Bucket}. \\ \hline
+\end{tabularx}\end{center}
+
+Hàng đợi là \texttt{Vector} cùng chỉ số \texttt{head}: lấy phần tử đầu chỉ cần tăng \texttt{head}, không phải dịch các phần tử còn lại như khi xóa đầu mảng, nên mỗi lần lấy ra tốn $O(1)$.
+
+\subsubsection*{Trình tự thực hiện}
+\begin{enumerate}
+\item \texttt{BFS()} trả về ngay nếu \texttt{cmd} khác \texttt{"BFS"}. Nếu đúng, hàm lấy mốc thời gian, xóa \texttt{Bucket}, đánh dấu ga xuất phát và đưa nó vào hàng đợi.
+\item Mỗi vòng lặp lấy ga $u$ ở đầu hàng đợi. Nếu $u$ là ga đích, hàm truy vết, lưu hành trình vào \texttt{Bucket} và dừng. Việc kiểm tra đích diễn ra khi lấy ga ra khỏi hàng đợi, không phải khi thêm vào.
+\item Nếu $u$ chưa phải đích, hàm xét các cung ra từ $u$. Với mỗi ga $v$ chưa đánh dấu, hàm đánh dấu $v$, ghi \texttt{parent[v]} và \texttt{parent\_edge[v]}, rồi đưa $v$ vào hàng đợi.
+\item Truy vết bắt đầu từ ga đích, đi ngược theo \texttt{parent} về ga xuất phát và thêm \texttt{parent\_edge} vào \texttt{path}; sau đó đảo \texttt{path} rồi đưa vào \texttt{Bucket}. Nếu hàng đợi cạn mà chưa gặp đích, \texttt{Bucket} rỗng.
+\end{enumerate}
+
+\subsubsection*{Thuật toán cốt lõi}
+\textbf{Duyệt theo lớp bằng hàng đợi}
+
+\begin{lstlisting}
+visited[start] = true;
+q.push_back(start);
+
+while (head < q.size()) {
+    size_t u = q[head++];
+    if (u == end) {
+        /* truy vet, dao path, Bucket.push_back(path) */
+        break;
+    }
+    for (size_t i = 0; i < graph[u].size(); i++) {
+        size_t to = graph[u][i].to;
+        if (visited[to]) continue;
+        visited[to] = true;
+        parent[to] = u;
+        parent_edge[to] = graph[u][i];
+        q.push_back(to);
+    }
+}
+\end{lstlisting}
+
+\subsection{Ví dụ minh họa}
+Xét đồ thị ở Hình~\ref{fig:do-thi-vd} với lệnh \texttt{from 0 to 4 BFS}. Danh sách kề của ga 0 là $[1,2]$, ga 1 là $[3,4]$, ga 2 là $[1,3]$ và ga 3 là $[4]$. Trong bảng, hàng đợi được ghi từ phần tử đầu hàng.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{|c|c|l|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Bước} & \textbf{Lấy ra $u$} & \textbf{Hàng đợi sau bước} & \textbf{Thao tác}\\\hline
+0 & -- & $[0]$ & Đánh dấu ga 0 và đưa vào hàng đợi.\\\hline
+1 & 0 & $[1,2]$ & Đánh dấu và thêm ga 1, 2. \texttt{parent[1] = parent[2] = 0}.\\\hline
+2 & 1 & $[2,3,4]$ & Đánh dấu và thêm ga 3, 4. \texttt{parent[3] = parent[4] = 1}.\\\hline
+3 & 2 & $[3,4]$ & Ga 1 và 3 đã đánh dấu, không thêm gì.\\\hline
+4 & 3 & $[4]$ & Ga 4 đã đánh dấu, không thêm gì.\\\hline
+5 & 4 & $[\,]$ & $u=4$ là ga đích: dừng.\\\hline
+\end{tabularx}\end{center}
+
+Truy ngược theo \texttt{parent} được $4\gets1\gets0$, với các mã chuyến $[3,0]$. Sau khi đảo, \texttt{Bucket[0]} chứa $[0,3]$, ứng với hành trình $0\to1\to4$ gồm $2$ chặng. Kết quả in ra:
+\begin{lstlisting}[numbers=none,language={}]
+0> 0 -> 1 -> 4
+\end{lstlisting}
+Hành trình này có giá $400+900=1300$ nghìn đồng, đắt hơn hành trình $0\to2\to1\to3\to4$ mà Dijkstra tìm được ở mục sau; BFS chỉ tối ưu số chặng.
+
+\subsection{Phân tích độ phức tạp}
+Mỗi ga được đưa vào hàng đợi nhiều nhất một lần và mỗi cung được xét nhiều nhất một lần, nên thời gian trong trường hợp xấu nhất là $O(n+m)$. Các mảng \texttt{visited}, \texttt{parent}, \texttt{parent\_edge} và hàng đợi chiếm $O(n)$ bộ nhớ phụ, chưa tính đồ thị. Hành trình tìm được có tối đa $n-1$ cung. Với bộ dữ liệu mẫu, $n+m=112\,440$ (Bảng~\ref{tab:so-sanh-phep-tinh}).
+
+\subsection{Mã nguồn}
+Mã nguồn đầy đủ của \texttt{BFS.hpp} được đính kèm ở Phụ lục~\ref{app:BFS}.
