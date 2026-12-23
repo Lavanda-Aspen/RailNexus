@@ -1,0 +1,274 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[vietnamese, english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\babelfont{tt}{Noto Sans Mono}
+
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+
+\definecolor{codebg}{HTML}{FFFFFF}
+\definecolor{codeborder}{HTML}{CCCCCC}
+\definecolor{codekeyword}{HTML}{0033B3}
+\definecolor{codetype}{HTML}{00627A}
+\definecolor{codestring}{HTML}{067D17}
+\definecolor{codecomment}{HTML}{8C8C8C}
+\definecolor{codenumber}{HTML}{666666}
+
+\lstset{
+    language=C++,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeborder},
+    framerule=0.6pt,
+    xleftmargin=2em,
+    framexleftmargin=1.8em,
+    numbers=left,
+    numberstyle=\footnotesize\ttfamily\color{codenumber},
+    numbersep=8pt,
+    basicstyle=\small\ttfamily\color{black},
+    keywordstyle=\color{codekeyword}\bfseries,
+    morekeywords={size_t, nullptr},
+    stringstyle=\color{codestring},
+    commentstyle=\color{codecomment}\itshape,
+    tabsize=4,
+    showstringspaces=false,
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true,
+    aboveskip=10pt,
+    belowskip=10pt
+}
+
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue
+}
+
+\begin{document}
+
+\section{Tổng quan}
+
+\textbf{Mục đích xây dựng thư viện \texttt{PriorityQueue.hpp}:} Thư viện cài đặt cấu trúc hàng đợi ưu tiên bằng mảng có kích thước cố định. Các phần tử được duy trì theo thứ tự tăng dần trong mảng. Theo cách cài đặt hiện tại, phần tử có giá trị lớn nhất được xem là có độ ưu tiên cao nhất và được lấy ra trước.
+
+Thư viện hỗ trợ các thao tác kiểm tra hàng đợi rỗng hoặc đầy, lấy số lượng phần tử, thêm phần tử, lấy phần tử ưu tiên cao nhất và xem phần tử ưu tiên cao nhất hiện tại. Lớp được khai báo dạng \texttt{template} với kiểu phần tử \texttt{T}.
+
+\section{Cấu trúc và thuật toán}
+
+Trạng thái vùng nhớ của đối tượng \texttt{PriorityQueue<T>} được quản lý thông qua ba thuộc tính nội bộ trong phạm vi \texttt{private}:
+\begin{itemize}
+    \item \texttt{Q} (\texttt{T*}): Con trỏ trỏ tới mảng động liên tiếp trên Heap lưu các phần tử theo thứ tự tăng dần (phần tử ưu tiên cao nhất luôn nằm tại \texttt{Q[count - 1]}).
+    \item \texttt{maxSize} (\texttt{int}): Sức chứa tối đa của hàng đợi ưu tiên (mặc định bằng \texttt{100}; trong RailNexus khởi tạo bằng \texttt{MAX\_WAITING\_CUSTOMER = 2}).
+    \item \texttt{count} (\texttt{int}): Số lượng phần tử thực tế đang nằm trong hàng đợi, luôn thỏa mãn điều kiện $0 \le \texttt{count} \le \texttt{maxSize}$.
+\end{itemize}
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{|>{\ttfamily\raggedright\arraybackslash}p{4.8cm}|X|}
+\hline
+\textrm{\textbf{Phương thức / Toán tử}} & \textbf{Chức năng chính} \\
+\hline
+PriorityQueue(int maxSize = 100) & Khởi tạo hàng đợi rỗng với sức chứa tối đa \texttt{maxSize} (mặc định 100), cấp phát mảng \texttt{Q} và đặt \texttt{count = 0}. \\
+\hline
+PriorityQueue(const PriorityQueue\& other) & Hàm dựng sao chép (\textit{Copy Constructor}) cấp phát vùng nhớ mới và sao chép sâu toàn bộ phần tử từ \texttt{other}. \\
+\hline
+PriorityQueue\& operator=(const PriorityQueue\& other) & Toán tử gán sao chép sâu: kiểm tra tự gán, giải phóng mảng cũ, cấp phát mảng mới và sao chép dữ liệu từ \texttt{other}. \\
+\hline
+\textasciitilde PriorityQueue() & Hàm hủy giải phóng vùng nhớ mảng động \texttt{Q} khi đối tượng kết thúc vòng đời. \\
+\hline
+bool isEmpty() const & Kiểm tra hàng đợi có rỗng hay không (\texttt{count == 0}). \\
+\hline
+bool isFull() const & Kiểm tra hàng đợi đã đạt giới hạn sức chứa hay chưa (\texttt{count == maxSize}). \\
+\hline
+int sizeQ() const & Trả về số lượng phần tử hiện đang lưu trong hàng đợi (\texttt{count}). \\
+\hline
+bool enqueue(const T\& x) & Chèn phần tử \texttt{x} vào đúng vị trí để giữ thứ tự tăng dần của mảng \texttt{Q}; trả về \texttt{false} nếu hàng đợi đã đầy. \\
+\hline
+bool dequeue(T\& x) & Lấy phần tử có độ ưu tiên cao nhất tại cuối mảng (\texttt{Q[count - 1]}) gán vào \texttt{x} và giảm \texttt{count} đi 1; trả về \texttt{false} nếu rỗng. \\
+\hline
+T\& frontQ() / const T\& frontQ() const & Trả về tham chiếu tới phần tử có độ ưu tiên cao nhất tại vị trí \texttt{Q[count - 1]} (hỗ trợ cả đối tượng thường và hằng). Thao tác yêu cầu hàng đợi không rỗng; phiên bản hiện tại chưa kiểm tra điều kiện này. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection*{Thuật toán cốt lõi}
+\textbf{Chèn có thứ tự (\texttt{enqueue()}) và lấy phần tử ưu tiên cao nhất (\texttt{dequeue()})}
+
+\begin{lstlisting}
+bool enqueue(const T& x) {
+    if (isFull()) return false;
+    int i = count - 1;
+    while (i >= 0 && Q[i] > x) {
+        Q[i + 1] = Q[i];
+        i--;
+    }
+    Q[i + 1] = x;
+    count++;
+    return true;
+}
+
+bool dequeue(T& x) {
+    if (isEmpty()) return false;
+    count--;
+    x = Q[count];
+    return true;
+}
+\end{lstlisting}
+
+\textbf{Phân tích thuật toán:} Khi chèn phần tử mới \texttt{x}, hàm \texttt{enqueue()} duyệt ngược từ cuối mảng về đầu mảng và dịch chuyển các phần tử có giá trị lớn hơn \texttt{x} sang phải một vị trí để đưa \texttt{x} vào đúng thứ tự (tương tự bước chèn của thuật toán \textit{Insertion Sort}). Nhờ mảng luôn được giữ tăng dần, phần tử có độ ưu tiên cao nhất luôn nằm ở cuối mảng tại chỉ số \texttt{count - 1}, giúp hàm \texttt{dequeue()} chỉ cần giảm \texttt{count} đi 1 đơn vị và đọc trực tiếp \texttt{Q[count]} mà không cần dịch chuyển lại các phần tử còn lại.
+
+\section{Phân tích độ phức tạp}
+
+\subsection{Quy ước và giới hạn kích thước}
+
+Quy ước ký hiệu và chi phí cơ bản:
+\begin{itemize}
+    \item $K$ là số lượng phần tử thực tế đang lưu trong hàng đợi (\texttt{count}).
+    \item $M$ là sức chứa tối đa của hàng đợi ưu tiên (\texttt{maxSize}), luôn thỏa mãn $0 \le K \le M$.
+    \item Các phép so sánh (\texttt{>}) và phép gán (\texttt{=}) trên một phần tử kiểu \texttt{T} được quy ước có chi phí thời gian hằng số $O(1)$.
+\end{itemize}
+
+Về mặt tổng quát, hàm \texttt{enqueue()} cần thực hiện tối đa $K$ phép dịch chuyển phần tử nên có độ phức tạp $O(K)$. Tuy nhiên, trong hệ thống RailNexus, mỗi ghế ngồi chỉ cho phép tối đa $M = \texttt{MAX\_WAITING\_CUSTOMER} = 2$ khách hàng chờ. Do $K \le 2$ là hằng số rất nhỏ, vòng lặp trong \texttt{enqueue()} thực hiện tối đa 2 bước, giúp cả thao tác thêm và lấy phần tử đều đạt chi phí thực tế $O(1)$ mà không cần cấu trúc phức tạp như \textit{Binary Heap}.
+
+\subsection{Độ phức tạp thời gian}
+
+Bảng tổng hợp độ phức tạp thời gian của các phương thức và toán tử (với $K$ là số phần tử hiện tại và $M$ là \texttt{maxSize}):
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{|>{\ttfamily\raggedright\arraybackslash}p{4.4cm}|c|c|X|}
+\hline
+\textrm{\textbf{Phương thức / Toán tử}} & \textbf{Trung bình} & \textbf{Xấu nhất} & \textbf{Ghi chú kỹ thuật} \\
+\hline
+PriorityQueue (maxSize) & $O(M)$ & $O(M)$ & Cấp phát mảng kích thước $M$; với $M = 2$ trong hệ thống là $O(1)$. \\
+\hline
+PriorityQueue (other) & $O(M)$ & $O(M)$ & Cấp phát mảng mới kích thước $M$ và sao chép $K$ phần tử ($K \le M$). \\
+\hline
+operator= (other) & $O(M)$ & $O(M)$ & Giải phóng mảng cũ, cấp phát mảng $M$ phần tử và sao chép $K$ phần tử. \\
+\hline
+\textasciitilde PriorityQueue() & $O(M)$ & $O(M)$ & Giải phóng mảng động \texttt{Q} và gọi hàm hủy cho $M$ phần tử kiểu \texttt{T}. \\
+\hline
+isEmpty(), isFull(), sizeQ() & $O(1)$ & $O(1)$ & Kiểm tra và trả về trực tiếp từ thuộc tính \texttt{count}. \\
+\hline
+enqueue (x) & $O(K)$ & $O(K)$ & Tốt nhất $O(1)$ khi \texttt{x} lớn nhất; với $K \le 2$ trong hệ thống đạt $O(1)$. \\
+\hline
+dequeue (x) & $O(1)$ & $O(1)$ & Giảm \texttt{count} và đọc trực tiếp phần tử cuối mảng \texttt{Q[count]}. \\
+\hline
+frontQ() & $O(1)$ & $O(1)$ & Truy xuất trực tiếp \texttt{Q[count - 1]} (chưa kiểm tra điều kiện rỗng). \\
+\hline
+\end{tabularx}
+\end{table}
+
+Dung lượng bộ nhớ tổng thể của một đối tượng \texttt{PriorityQueue} là $O(M)$ do mảng động \texttt{Q} được cấp phát cố định với sức chứa \texttt{maxSize} ngay từ lúc khởi tạo. Trong hệ thống RailNexus, với $M = 2$ cố định cho từng ghế, chi phí bộ nhớ trên mỗi ghế ngồi là hằng số $O(1)$.
+
+\section{Ví dụ minh họa}
+
+Xét hàng chờ ưu tiên \texttt{Bucket\_customer[12][15]} gắn với ghế hàng \texttt{2}, cột \texttt{03} (đã có người đặt \texttt{[x]}) trên chuyến tàu \texttt{000012}, được khởi tạo với giới hạn \texttt{maxSize = MAX\_WAITING\_CUSTOMER = 2}:
+
+\begin{enumerate}
+    \item \textbf{Khách thứ nhất vào hàng chờ (\texttt{enqueue}):} Hành khách \texttt{"Binh"} đặt vào ghế này với mức tiền \texttt{500K}. Hàng chờ đang rỗng (\texttt{count = 0}), phần tử được đưa vào đầu mảng:
+    \[
+    Q = [(\texttt{"Binh"}, 500)], \quad \texttt{count} = 1
+    \]
+
+    \item \textbf{Khách thứ hai trả giá cao hơn (\texttt{enqueue}):} Hành khách \texttt{"Chi"} đến sau và trả \texttt{800K}. Hàm \texttt{enqueue()} kiểm tra từ cuối mảng tại $i = 0$: do $Q[0].\text{money} = 500 < 800$ nên không cần dịch chuyển, \texttt{"Chi"} được chèn thẳng vào vị trí $Q[1]$ để duy trì thứ tự tăng dần:
+    \[
+    Q = [(\texttt{"Binh"}, 500),\ (\texttt{"Chi"}, 800)], \quad \texttt{count} = 2
+    \]
+
+    \item \textbf{Khách thứ ba khi hàng chờ đã đầy:} Hành khách \texttt{"Dung"} muốn vào hàng chờ với mức \texttt{300K}. Hàm \texttt{enqueue()} kiểm tra \texttt{isFull()} thấy $\texttt{count} == \texttt{maxSize} = 2$ nên lập tức trả về \texttt{false} và từ chối yêu cầu.
+
+    \item \textbf{Hủy vé và cấp cho người ưu tiên cao nhất (\texttt{dequeue}):} Khi chủ ghế hiện tại gọi lệnh \texttt{cancel}, hệ thống gọi \texttt{dequeue(customer)}. Hàm giảm \texttt{count} từ $2$ xuống $1$ và lấy trực tiếp phần tử ở cuối mảng $Q[1] = (\texttt{"Chi"}, 800)$ trong thời gian $O(1)$ để cấp mã vé mới:
+    \[
+    Q = [(\texttt{"Binh"}, 500)], \quad \texttt{count} = 1
+    \]
+\end{enumerate}
+
+\section{Mã nguồn}
+
+\begin{lstlisting}
+#pragma once
+
+template <typename T>
+class PriorityQueue {
+private:
+    T* Q;
+    int maxSize;
+    int count;
+public:
+    PriorityQueue(int maxSize = 100) {
+        this->maxSize = maxSize;
+        Q = new T[maxSize];
+        count = 0;
+    }
+    PriorityQueue(const PriorityQueue& other) {
+        maxSize = other.maxSize;
+        count = other.count;
+        Q = new T[maxSize];
+
+        for (size_t i = 0; i < count; i++) {
+            Q[i] = (other.Q)[i];
+        }
+    }
+    PriorityQueue& operator=(const PriorityQueue& other) {
+        if (this == &other) return *this;
+        delete[] Q;
+        maxSize = other.maxSize;
+        count = other.count;
+        Q = new T[maxSize];
+        for (size_t i = 0; i < count; i++) {
+            Q[i] = other.Q[i];
+        }
+        return *this;
+    }
+    ~PriorityQueue() {
+        delete[] Q;
+    }
+    bool isEmpty() const {
+        return count == 0;
+    }
+    bool isFull() const {
+        return count == maxSize;
+    }
+    int sizeQ() const {
+        return count;
+    }
+    bool enqueue(const T& x) {
+        if (isFull()) return false;
+        int i = count - 1;
+        while (i >= 0 && Q[i] > x) {
+            Q[i + 1] = Q[i];
+            i--;
+        }
+        Q[i + 1] = x;
+        count++;
+        return true;
+    }
+    bool dequeue(T& x) {
+        if (isEmpty()) return false;
+        count--;
+        x = Q[count];
+        return true;
+    }
+    T& frontQ() {
+        return Q[count - 1];
+    }
+    const T& frontQ() const {
+        return Q[count - 1];
+    }
+};
+\end{lstlisting}
+
+\end{document}
