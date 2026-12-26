@@ -17,11 +17,11 @@ Các tham số \texttt{cmd}, \texttt{start}, \texttt{end}, \texttt{graph}, \text
 
 \subsubsection*{Trình tự thực hiện}
 \begin{enumerate}
-\item \texttt{DFS()} trả về ngay nếu \texttt{cmd} khác \texttt{"DFS"}. đọc \texttt{max} bằng \texttt{std::cin} (giá trị được giới hạn tối đa bằng \texttt{TOTAL\_STATION}), Nếu đúng, hàm lấy mốc \texttt{s}, xóa \texttt{Bucket} và tạo \texttt{temp} rỗng cùng mảng \texttt{visited}.
+\item \texttt{DFS()} trả về ngay nếu \texttt{cmd} khác \texttt{"DFS"}. Nếu lệnh hợp lệ, hàm đọc \texttt{max} bằng \texttt{std::cin}, giới hạn giá trị này không vượt quá \texttt{TOTAL\_STATION}, xóa \texttt{Bucket} và khởi tạo \texttt{temp} rỗng cùng mảng \texttt{visited}. Sau đó, hàm lấy mốc \texttt{s} trước khi gọi \texttt{DFS\_recursion()}.
 \item \texttt{DFS\_recursion()} nhận \texttt{start} là ga hiện tại. Nếu \texttt{temp.size()} đã đạt giới hạn, hàm trả về ngay. Nếu chưa đạt giới hạn và \texttt{start == end}, hàm sao chép \texttt{temp} vào \texttt{Bucket} rồi dừng nhánh.
 \item Với mỗi chuyến trong \texttt{graph[start]}, lệnh \texttt{continue} bỏ qua ga đã đánh dấu. Nếu ga còn lại có thể đi tới, hàm đánh dấu ga, thêm chuyến và gọi đệ quy với \texttt{start} mới bằng \texttt{to}.
 \item Khi lời gọi con kết thúc, \texttt{pop\_back()} loại cung cuối và \texttt{visited[to] = false} khôi phục trạng thái trước khi thử cung kế tiếp. Bản sao đã lưu trong \texttt{Bucket} vẫn được giữ nguyên.
-\item \texttt{print\_DFS()} in chỉ số hành trình, ga đầu và trường \texttt{to} của từng cung. Nếu \texttt{Bucket} rỗng, vòng lặp không in tuyến nào.
+\item Sau khi đệ quy kết thúc, hàm lấy mốc \texttt{e}. Hàm \texttt{print\_DFS()} in chỉ số hành trình, ga đầu và trường \texttt{to} của từng cung. Nếu \texttt{Bucket} rỗng, vòng lặp không in tuyến nào. Cuối cùng, hàm in thời gian tìm kiếm tính bằng mili giây; thời gian này không gồm bước khởi tạo và xuất kết quả.
 \end{enumerate}
 Các hàm đều trả về \texttt{void}. Kết quả được chuyển cho lệnh \texttt{pick} qua \texttt{Bucket}. Ga xuất phát chưa được đánh dấu ở lời gọi đầu, do đó một nhánh có thể quay lại ga này một lần.
 \subsubsection*{Thuật toán cốt lõi}
@@ -79,7 +79,8 @@ Trong ví dụ, danh sách kề của ga 0 là $[1,2]$, ga 1 là $[3,4]$, ga 2 l
 \subsubsection{Quy ước ký hiệu}
 \begin{itemize}
     \item $n$: số ga; $m$: số cung của đồ thị.
-    \item $b$: số cung ra lớn nhất tại một ga; $D$: độ sâu tối đa của cây đệ quy, $D\le\min(\texttt{max},n)$.
+    \item $b$: số cung ra lớn nhất tại một ga; $\bar b=m/n$: số cung ra trung bình.
+    \item $D$: độ sâu tối đa của cây đệ quy (tính theo số cung), $D\le\min(\texttt{max},n)$. Do điều kiện giới hạn được kiểm tra trước điều kiện đích, hành trình lưu trong \texttt{Bucket} có số chặng nhỏ hơn \texttt{max}.
     \item $P$: số hành trình tìm được; $Q$: số lời gọi đệ quy.
 \end{itemize}
 
@@ -100,7 +101,7 @@ Mỗi lời gọi kiểm tra tối đa $b$ cung. Mỗi lần lưu hành trình c
 \]
 
 \subsubsection*{Ước lượng với dữ liệu mẫu}
-Với bộ dữ liệu mẫu ($b\approx 44$), cận $Q\le\sum_{i=0}^{D}b^i$ tăng rất nhanh theo $D$: khoảng $8{,}7\times10^{4}$ lời gọi khi $D=3$, $3{,}8\times10^{6}$ khi $D=4$ và $1{,}7\times10^{8}$ khi $D=5$ (Bảng~\ref{tab:so-sanh-phep-tinh}). Đây là lý do lệnh \texttt{DFS} chỉ phù hợp với giá trị \texttt{max} nhỏ. Chương trình giới hạn \texttt{max} không vượt quá \texttt{TOTAL\_STATION}, nhưng giới hạn này không ngăn được thời gian chạy tăng theo cấp số nhân.
+Với bộ dữ liệu mẫu, số cung ra trung bình là $\bar b=m/n\approx44$. Nếu giả sử cây tìm kiếm phân nhánh đều với hệ số $44$, chỉ số $\sum_{i=0}^{D}44^i$ lần lượt xấp xỉ $8{,}7\times10^{4}$, $3{,}8\times10^{6}$ và $1{,}7\times10^{8}$ khi $D=3,4,5$ (Bảng~\ref{tab:so-sanh-phep-tinh}). Đây chỉ là ước lượng minh họa theo hệ số phân nhánh trung bình, không phải cận trên của số lời gọi trên đồ thị thực tế; muốn có cận trên phải dùng bậc ra lớn nhất $b$. Đây là lý do lệnh \texttt{DFS} chỉ phù hợp với giá trị \texttt{max} nhỏ. Chương trình giới hạn \texttt{max} không vượt quá \texttt{TOTAL\_STATION}, nhưng giới hạn này không ngăn được thời gian chạy tăng theo cấp số nhân.
 
 \subsubsection{Độ phức tạp không gian}
 
