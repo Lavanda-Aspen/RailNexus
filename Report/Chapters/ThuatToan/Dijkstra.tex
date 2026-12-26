@@ -28,7 +28,7 @@ Các tham số \texttt{cmd}, \texttt{start}, \texttt{end}, \texttt{graph}, \text
 \item \texttt{dijkstra\_path()} xóa \texttt{Bucket}. Nếu $n>C$ hoặc một trong hai mã ga nằm ngoài $[0,n-1]$, hàm trả về ngay. Các mảng được khởi tạo bằng \texttt{\{\}}. Chỉ ga nguồn có \texttt{reached} đúng và khoảng cách bằng 0.
 \item Mỗi lượt bắt đầu với \texttt{u = n}, tức chưa có ga được chọn. Quét từ 0 đến $n-1$ để tìm ga đã tiếp cận, chưa chốt và có \texttt{dist} nhỏ nhất. Nếu $u=n$ sau vòng quét, không còn ga để xét. Nếu chọn được $u$, đặt \texttt{visited[u] = true} và dừng nếu $u$ là đích.
 \item Với mỗi cung đi từ $u$, bỏ qua ga đến ngoài phạm vi hoặc đã chốt. Chọn trọng số theo lệnh rồi thử cải thiện chi phí tới $v$.
-\item khi \texttt{dijkstra\_path()} kết thúc, hàm lấy mốc \texttt{e}.
+\item Khi \texttt{dijkstra\_path()} kết thúc, nếu \texttt{Bucket} rỗng, hàm giao diện in thông báo \texttt{No route found} rồi trả về. Nếu có hành trình, hàm lấy mốc \texttt{e} trước khi in kết quả.
 \end{enumerate}
 \begin{lstlisting}
 for (size_t i = 0; i < graph[u].size(); i++) {
@@ -116,7 +116,7 @@ Truy vết, đảo và lưu & $O(n)$ & Hành trình có tối đa $n-1$ cung. \\
 \end{tabularx}
 \end{center}
 
-Với $C=\Theta(n)$ khi mở rộng hệ thống, không tính giải phóng kết quả cũ, tổng chi phí trong trường hợp xấu nhất là:
+Không tính giải phóng kết quả cũ, tổng chi phí trong trường hợp xấu nhất là $O(C+n^2+m)$, bao gồm cả khởi tạo các mảng. Với $C=\Theta(n)$ khi mở rộng hệ thống, ta có:
 \[
  \boxed{T(n,m)=O(n^2+m).}
 \]
