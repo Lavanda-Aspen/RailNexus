@@ -32,8 +32,8 @@ typedef struct {
 Các ký hiệu sau dùng cho cả chương; mỗi mục chỉ định nghĩa thêm ký hiệu riêng của nó.
 \begin{itemize}
     \item $n$: số ga; $m$: số cung. Bộ dữ liệu mẫu có $n=2\,500$ và $m=109\,940$.
-    \item $b$: số cung ra của một ga. Trung bình $b=m/n\approx 44$.
-    \item $D$: số chặng lớn nhất của một hành trình; $P$: số hành trình trong \texttt{Bucket}.
+    \item $b$: số cung ra lớn nhất tại một ga; $\bar b=m/n\approx44$: số cung ra trung bình của bộ dữ liệu mẫu.
+    \item $D$: giới hạn trên của số chặng (đối với DFS, là độ sâu tối đa của cây đệ quy); $P$: số hành trình trong \texttt{Bucket}.
 \end{itemize}
 
 \section{Đồ thị ví dụ}
@@ -79,10 +79,10 @@ Mã chuyến & Từ ga & Đến ga & Giá & Thời gian \\
 \end{table}
 
 \section{Đo thời gian chạy}
-Mỗi thuật toán lấy hai mốc bằng \texttt{std::chrono::steady\_clock::now()}~\cite{cppref_chrono} và in hiệu của chúng dưới dạng \texttt{"<tên>: <t> ms"}. Khoảng thời gian này không gồm cả bước in kết quả. Vì vậy các số đo dùng để so sánh chi phí thuần của riêng phần tính toán.
+Mỗi thuật toán lấy hai mốc bằng \texttt{std::chrono::steady\_clock::now()}~\cite{cppref_chrono} và in hiệu của chúng dưới dạng \texttt{"<tên>: <t> ms"}. Khoảng thời gian này không gồm bước in kết quả. Tuy nhiên, các thuật toán đặt mốc thời gian khác nhau: DFS loại trừ bước khởi tạo, còn BFS và Dijkstra tính cả bước khởi tạo; Dijkstra không in thời gian nếu không tìm thấy hành trình. Merge sort lấy mốc kết thúc trước khi ghi các hành trình đã sắp xếp trở lại \texttt{Bucket}. Vì vậy cần lưu ý phạm vi đo khi so sánh các số liệu.
 
 \section{So sánh các thuật toán}\label{sec:sosanh}
-Bảng~\ref{tab:so-sanh-tt} so sánh bài toán mà mỗi thuật toán giải. Bảng~\ref{tab:so-sanh-phep-tinh} thay các ký hiệu bằng số liệu của bộ dữ liệu mẫu; đó là các chỉ số lý thuyết, không phải số lệnh CPU hay thời gian đo được.
+Bảng~\ref{tab:so-sanh-tt} so sánh bài toán mà mỗi thuật toán giải. Bảng~\ref{tab:so-sanh-phep-tinh} thay các ký hiệu bằng số liệu của bộ dữ liệu mẫu; đó là các chỉ số lý thuyết hoặc ước lượng minh họa, không phải số lệnh CPU hay thời gian đo được. Riêng DFS, hệ số phân nhánh trung bình chỉ dùng để minh họa mức tăng theo độ sâu, không phải để xác lập cận trên.
 
 \begin{table}[H]
 \centering
@@ -105,7 +105,7 @@ Merge sort & sắp xếp $P$ hành trình & \texttt{Bucket} đã sắp & $O(PD\l
 
 \begin{table}[H]
 \centering
-\caption{Số phép tính ước lượng với $n=2\,500$, $m=109\,940$, $b=44$.}
+\caption{Chỉ số lý thuyết và ước lượng với $n=2\,500$, $m=109\,940$, $\bar b\approx44$.}
 \label{tab:so-sanh-phep-tinh}
 \begin{tabular}{@{}l l r@{}}
 \toprule
@@ -113,9 +113,9 @@ Thuật toán & Chỉ số & Giá trị \\
 \midrule
 BFS & $n+m$ & $112\,440$ \\
 Dijkstra & $n^2+m$ & $6\,359\,940$ \\
-DFS, $D=3$ & cận $Q$ & $87\,165$ \\
-DFS, $D=4$ & cận $Q$ & $3\,835\,261$ \\
-DFS, $D=5$ & cận $Q$ & $168\,751\,485$ \\
+DFS, $D=3$ & $\sum_{i=0}^{D}44^i$ (ước lượng) & $87\,165$ \\
+DFS, $D=4$ & $\sum_{i=0}^{D}44^i$ (ước lượng) & $3\,835\,261$ \\
+DFS, $D=5$ & $\sum_{i=0}^{D}44^i$ (ước lượng) & $168\,751\,485$ \\
 \bottomrule
 \end{tabular}
 \end{table}
