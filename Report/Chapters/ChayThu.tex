@@ -111,15 +111,56 @@ Hủy vé & \texttt{cancel VE000632000} & $1$ \\
 
 Nhận xét kết quả: so sánh với Bảng~\ref{tab:so-sanh-phep-tinh}. Ví dụ: BFS nhanh hơn Dijkstra phù hợp với chênh lệch $n+m$ so với $n^2+m$; thời gian của DFS tăng mạnh khi tăng \texttt{max}; thời gian nạp \texttt{Ticket.txt} lớn vì có $1\,857\,784$ bản ghi cần đưa vào bảng băm. Thời gian của \texttt{\detokenize{init_Bucket_customer}} lớn nhất do phải xóa và sao chép sâu nhiều lần.
 
-\section{Điểm mạnh}
+\section{So sánh lý thuyết và đối chiếu với thực nghiệm}\label{sec:sosanh-lt-tn}
+
+\subsection{So sánh các cấu trúc dữ liệu và thuật toán về mặt lý thuyết}
+
+\subsubsection*{a) So sánh các cấu trúc dữ liệu tự cài đặt}
+Bảng~\ref{tab:sosanh-ctdl-lt} tổng hợp độ phức tạp lý thuyết và lý do lựa chọn từng cấu trúc dữ liệu tự cài đặt trong RailNexus (tổng hợp từ Chương~\ref{ch:cautruc}). Trong bảng, $n$ là số phần tử đang lưu trong cấu trúc, $C$ là sức chứa (\texttt{capacity}) của bảng băm, và $\alpha = n/C$ là hệ số tải.
+
+\begin{table}[H]
+\centering\small
+\caption{So sánh lý thuyết các cấu trúc dữ liệu tự cài đặt.}
+\label{tab:sosanh-ctdl-lt}
+\begin{tabularx}{\textwidth}{|l|L{2.2cm}|L{2.2cm}|L{2.1cm}|Y|}
+\hline
+\textbf{Cấu trúc} & \textbf{Cài đặt} & \textbf{Thao tác chính} & \textbf{Độ phức tạp} & \textbf{Lý do lựa chọn trong RailNexus} \\
+\hline
+\texttt{Vector} & Mảng động tự giãn (nhân đôi) & Truy cập; \texttt{push\_back} & $O(1)$; $O(1)^{*}$ (xấu nhất $O(n)$) & Bộ nhớ liên tiếp, truy cập trực tiếp $O(1)$ cho \texttt{graph} và sơ đồ ghế duỗi phẳng \texttt{bucket\_seat}. \\
+\hline
+\texttt{Stack} & Danh sách liên kết đơn & \texttt{push}, \texttt{pop}, \texttt{top} & $O(1)$ & Thao tác tại \texttt{head} luôn đạt $O(1)$ tuyệt đối, không bị chi phí sao chép khi mở rộng mảng như \texttt{Vector}. \\
+\hline
+\texttt{PriorityQueue} & Mảng tăng dần, kích thước cố định & \texttt{enqueue}; \texttt{dequeue} & $O(n)$; $O(1)$ & Với giới hạn \texttt{MAX\_\allowbreak WAITING\_\allowbreak CUSTOMER} $= 2$ ($n\le 2$), chi phí thực tế là $O(1)$, đơn giản và tiết kiệm bộ nhớ hơn Binary Heap. \\
+\hline
+\texttt{HashMap} & Bảng băm nối chuỗi (cơ số $31$) & \texttt{put}, \texttt{get}, \texttt{remove} & $O(1+\alpha)$ (xấu nhất $O(n)$) & Tránh duyệt tuần tự $1\,857\,784$ vé; với $C=100\,000$ ngăn, hệ số tải $\alpha\approx 18{,}6$ (trung bình khoảng $19$ nút/ngăn). \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsubsection*{b) So sánh các thuật toán tìm đường và sắp xếp}
+Quy ước ký hiệu dùng cho phần phân tích thuật toán (theo Bảng~\ref{tab:so-sanh-tt} và Bảng~\ref{tab:so-sanh-phep-tinh}):
 \begin{itemize}
-    \item Toàn bộ cấu trúc dữ liệu và giải thuật được tự cài đặt đúng ràng buộc của đề, tổ chức thành các thư viện \texttt{template} dùng lại được.
-    \item Mã nguồn tách tầng rõ ràng: giao diện, nghiệp vụ, thư viện, dữ liệu; trạng thái tập trung trong \texttt{main()} nên dễ theo dõi.
-    \item Tra vé theo mã bằng bảng băm, không phải duyệt qua $1\,857\,784$ vé.
-    \item Hàng chờ ưu tiên theo số tiền, kèm giới hạn $2$ người mỗi ghế.
-    \item Định dạng tệp có độ dài bản ghi cố định cho phép \texttt{print\_seat\_data()} nhảy thẳng tới bản ghi của chuyến bằng \texttt{seekg}.
+    \item $n$: số ga ($n = 2\,500$); $m$: số chuyến / cung ($m = 109\,940$).
+    \item $b$: bậc ra trung bình của mỗi ga ($b = m/n \approx 44$).
+    \item $D$: số chặng tối đa (độ sâu tối đa) của một hành trình.
+    \item $P$: số hành trình tìm được lưu trong \texttt{Bucket}; $Q$: số lời gọi đệ quy của DFS.
 \end{itemize}
 
+Trên bộ dữ liệu mẫu:
+\begin{itemize}
+    \item \textbf{BFS và Dijkstra:} Cùng tìm một hành trình tối ưu, nhưng BFS chạy trong $O(n+m)$ (ước lượng $112\,440$ phép tính) do mỗi đỉnh chỉ vào hàng đợi đúng một lần. Trong khi đó, Dijkstra dùng mảng quét tuyến tính nên có độ phức tạp $O(n^2+m)$ (ước lượng $6\,359\,940$ phép tính --- lớn hơn BFS khoảng $56$ lần về mặt lý thuyết).
+    \item \textbf{DFS quay lui:} Do bỏ đánh dấu đỉnh khi quay lui để liệt kê mọi hành trình dưới \texttt{max} chặng, số lời gọi đệ quy bị chặn bởi hàm mũ $Q \le \sum_{i=0}^{D} b^i$: tăng từ $87\,165$ lời gọi ($D=3$) lên $3\,835\,261$ lời gọi ($D=4$, gấp khoảng $44$ lần) và $168\,751\,485$ lời gọi ($D=5$).
+    \item \textbf{Merge sort:} Luôn đảm bảo độ phức tạp $O(PD\log P)$ trong cả trường hợp trung bình và xấu nhất, giữ hiệu năng ổn định hơn so với các thuật toán $O(P^2)$ khi số lượng hành trình $P$ trả về từ DFS lớn.
+\end{itemize}
+\subsection{Nhận xét đối chiếu giữa lý thuyết và thực nghiệm}
+Đối chiếu các ước lượng lý thuyết ở trên với thời gian chạy thực tế đo được ở Bảng~\ref{tab:thoigian} (đơn vị mili giây, trung bình $5$ lần chạy):
+\begin{itemize}
+    \item \textbf{BFS và Dijkstra:} Thực nghiệm cho thấy BFS hoàn tất trong $0\text{ ms}$ ($<1\text{ ms}$), còn Dijkstra mất $6\text{ ms}$ (theo giá) và $4\text{ ms}$ (theo thời gian). Điều này khớp với khoảng cách lý thuyết giữa $O(n+m)$ và $O(n^2+m)$. Thời gian của Dijkstra vẫn ở mức rất thấp vì chương trình dừng sớm ngay khi chốt được ga đích (\texttt{if (u == end) break;}) thay vì phải duyệt hết toàn bộ $n$ đỉnh.
+    \item \textbf{DFS quay lui:} Khi tăng \texttt{max} từ $3$ lên $4$, thời gian chạy tăng từ $4\text{ ms}$ lên $67\text{ ms}$ (gấp khoảng $16{,}8$ lần), phản ánh rõ quy luật tăng theo cấp số nhân $b^D$. Mức tăng thực tế thấp hơn cận trên lý thuyết ($\approx 44$ lần) vì cận lý thuyết giả định mọi nhánh đều đi đủ độ sâu tối đa mà không bị cắt bởi cờ \texttt{visited} hay dừng sớm khi chạm đích.
+    \item \textbf{Merge sort:} Sắp xếp $33$ hành trình sau \texttt{DFS 4} mất $0\text{ ms}$. Về mặt lý thuyết, $P\log_2 P \approx 166$ phép so sánh --- quá nhỏ so với độ phân giải mili giây của \texttt{std::chrono::milliseconds}.
+    \item \textbf{Bảng băm \texttt{HashMap}:} Các thao tác \texttt{find} và \texttt{cancel} đều chỉ mất $1\text{ ms}$, chứng minh hiệu quả của hàm băm khi chỉ cần duyệt trung bình $\alpha \approx 18{,}6$ nút thay vì quét $1\,857\,784$ vé. Ngược lại, bước nạp \texttt{load\_ticket} tốn $2\,844\text{ ms}$ do phải thực hiện liên tiếp $1\,857\,784$ lần băm chuỗi và cấp phát động nút \texttt{HashNode}.
+    \item \textbf{Khởi tạo \texttt{Bucket\_customer}:} Hàm \texttt{\detokenize{init_Bucket_customer}} chiếm thời gian lớn nhất khi khởi động ($6\,451\text{ ms}$). Dù mỗi hàng chờ \texttt{PriorityQueue} chỉ tốn chi phí $O(1)$ do \texttt{MAX\_\allowbreak WAITING\_\allowbreak CUSTOMER} $= 2$, tổng số hàng chờ phải khởi tạo tương ứng với toàn bộ ghế của $109\,940$ chuyến; cộng thêm việc gọi \texttt{expand()} gây cấp phát lại và sao chép sâu nhiều lần khiến hằng số thời gian thực tế lớn hơn đáng kể so với ước lượng lý thuyết đơn thuần.
+\end{itemize}
 \section{Hạn chế}
 Các hạn chế dưới đây đều được kiểm chứng khi chạy chương trình hoặc đọc mã nguồn.
 \begin{enumerate}
@@ -127,4 +168,9 @@ Các hạn chế dưới đây đều được kiểm chứng khi chạy chươn
     \item \textbf{Thay đổi không được lưu.} Vé đặt và vé hủy chỉ nằm trong bộ nhớ; thoát chương trình là mất.
     \item \textbf{DFS tăng theo cấp số nhân} theo \texttt{max} (Bảng~\ref{tab:so-sanh-phep-tinh}).
     \item \textbf{Mô hình đơn giản:} không tính thời gian chờ khi chuyển tàu, không xử lý thanh toán, không hỗ trợ nhiều người dùng đồng thời.
+    \item \textbf{Bảng băm \texttt{HashMap} chưa hỗ trợ mở rộng động (\textit{rehash}):} Kích thước bảng được cố định theo công thức lúc biên dịch ($C = 100\,000$ ngăn). Khi nạp $1\,857\,784$ vé, hệ số tải lên tới $\alpha \approx 18{,}6$, làm chi phí tra cứu thực tế phải duyệt trung bình khoảng $19$ nút thay vì đạt sát $O(1)$.
+    \item \textbf{Thuật toán \texttt{Dijkstra} chưa dùng hàng đợi ưu tiên (Min-Heap):} Phiên bản hiện tại quét tuyến tính để chọn đỉnh gần nhất nên có độ phức tạp $O(n^2+m)$. Khi số ga $n$ tăng lớn hơn nhiều so với bộ dữ liệu mẫu, chi phí này sẽ tăng theo bình phương.
+    \item \textbf{So sánh độ ưu tiên trong \texttt{PriorityQueue} chưa đảm bảo công bằng FIFO khi cùng mức tiền:} Trong hàm \texttt{enqueue()}, điều kiện \texttt{Q[i] > x} dùng dấu lớn hơn nghiêm ngặt nên khi hai khách trả cùng số tiền, người đến sau nằm ở cuối mảng và được lấy ra trước khi \texttt{dequeue()}. Để ưu tiên người đến trước, cần đổi thành \texttt{Q[i] >= x}.
+    \item \textbf{Hàm \texttt{cli\_find()} quét tuần tự tệp \texttt{Trip.txt} và \texttt{cli\_cancel()} thiếu kiểm tra chữ số:} Dù tệp \texttt{Trip.txt} có độ dài bản ghi cố định ($28$ byte), \texttt{cli\_find()} vẫn duyệt tuần tự từ đầu tệp để tìm thông tin chuyến thay vì nhảy trực tiếp bằng \texttt{seekg} như \texttt{print\_seat\_data()}. Ngoài ra, \texttt{cli\_cancel()} chưa kiểm tra phần ký tự số của mã vé trước khi gọi \texttt{std::stoull()}.
+    \item \textbf{Kiểm tra biên trong cấu trúc dữ liệu còn đơn giản:} Một số phương thức như \texttt{pop\_back()} của \texttt{Vector} và \texttt{frontQ()} của \texttt{PriorityQueue} chưa kiểm tra điều kiện rỗng; \texttt{operator[]} của \texttt{Vector} chỉ in lỗi rồi trả về phần tử đầu tiên khi vượt phạm vi.
 \end{enumerate}
